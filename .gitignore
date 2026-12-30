@@ -1,0 +1,7 @@
+*.exe
+*.pb.cfg
+PureBasic_Compilation*
+DeskMeter.ini
+SensorCheck.txt
+Show.txt
+Edit.txt

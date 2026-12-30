@@ -1,0 +1,19 @@
+{
+  "format": "DeskMeter design 1",
+  "canvas": { "name": "Orbit", "author": "ZebnClaude", "w": 520, "h": 520, "color": "#05070F", "image": "images/space.jpg", "radius": 260, "border": "#7FD4FF40", "borderwidth": 1.5 },
+  "items": [
+    { "type": "cores", "x": 12, "y": 12, "w": 496, "h": 496, "shape": "radial", "thick": 26, "gap": 5, "color": "#2FA8FF", "color2": "#FF5C8A", "track": "#FFFFFF10" },
+    { "type": "ring", "x": 54, "y": 54, "w": 412, "h": 412, "value": "cpu", "start": 0, "sweep": 270, "thick": 12, "color": "#1E7BFF", "color2": "#5CF2FF", "track": "#FFFFFF14", "glow": 7 },
+    { "type": "ring", "x": 74, "y": 74, "w": 372, "h": 372, "value": "gpu", "start": 0, "sweep": 270, "thick": 12, "color": "#7A3CFF", "color2": "#FF7AE0", "track": "#FFFFFF14", "glow": 7 },
+    { "type": "ring", "x": 94, "y": 94, "w": 332, "h": 332, "value": "ram", "start": 0, "sweep": 270, "thick": 12, "color": "#FF7A2E", "color2": "#FFE27A", "track": "#FFFFFF14", "glow": 7 },
+    { "type": "ring", "x": 114, "y": 114, "w": 292, "h": 292, "value": "vram", "start": 0, "sweep": 270, "thick": 12, "color": "#18B88A", "color2": "#A8FFCF", "track": "#FFFFFF14", "glow": 7 },
+    { "type": "text", "x": 90, "y": 51, "w": 162, "h": 18, "text": "CPU  {cpu} %", "font": "Bahnschrift", "size": 11.5, "spacing": 0.8, "align": "right", "color": "#8FDCFF" },
+    { "type": "text", "x": 90, "y": 71, "w": 162, "h": 18, "text": "GPU  {gpu} %", "font": "Bahnschrift", "size": 11.5, "spacing": 0.8, "align": "right", "color": "#E3A6FF" },
+    { "type": "text", "x": 90, "y": 91, "w": 162, "h": 18, "text": "RAM  {ram} %", "font": "Bahnschrift", "size": 11.5, "spacing": 0.8, "align": "right", "color": "#FFCB7A" },
+    { "type": "text", "x": 90, "y": 111, "w": 162, "h": 18, "text": "VRAM  {vram} %", "font": "Bahnschrift", "size": 11.5, "spacing": 0.8, "align": "right", "color": "#9CF5CB" },
+    { "type": "text", "x": 160, "y": 178, "w": 200, "h": 22, "text": "{time}", "font": "Bahnschrift", "size": 15, "spacing": 3, "align": "center", "color": "#FFFFFFB0" },
+    { "type": "text", "x": 160, "y": 200, "w": 200, "h": 84, "text": "{cpu.temp}°", "font": "Segoe UI Light", "weight": 300, "size": 70, "align": "center", "color": "#FFFFFF", "glow": 6, "value": "cpu.temp", "warn": 75, "hot": 88 },
+    { "type": "text", "x": 160, "y": 284, "w": 200, "h": 20, "text": "{cpu.clock/1000:2} GHz", "font": "Bahnschrift", "size": 14, "spacing": 1, "align": "center", "color": "#8FDCFF" },
+    { "type": "text", "x": 160, "y": 305, "w": 200, "h": 20, "text": "GPU {gpu.temp}°", "font": "Bahnschrift", "size": 13, "spacing": 1, "align": "center", "color": "#E3A6FF" }
+  ]
+}

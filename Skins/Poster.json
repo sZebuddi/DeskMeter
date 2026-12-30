@@ -1,0 +1,28 @@
+{
+  "format": "DeskMeter design 1",
+  "canvas": { "name": "Poster", "author": "ZebnClaude", "w": 360, "h": 640, "color": "#EDEFF2", "radius": 0 },
+  "items": [
+    { "type": "box", "x": 150, "y": -70, "w": 300, "h": 300, "color": "#E5231B", "radius": 150 },
+    { "type": "text", "x": 26, "y": 22, "w": 180, "h": 18, "text": "{weekday}", "font": "Arial", "weight": 700, "size": 13, "color": "#101214" },
+    { "type": "text", "x": 26, "y": 38, "w": 180, "h": 18, "text": "{date}", "font": "Arial", "size": 13, "color": "#101214" },
+    { "type": "text", "x": 234, "y": 22, "w": 100, "h": 18, "text": "{time}", "font": "Arial", "weight": 700, "size": 13, "align": "right", "color": "#FFFFFF" },
+    { "type": "text", "x": 14, "y": 74, "w": 346, "h": 176, "text": "{cpu}", "font": "Arial Black", "weight": 900, "size": 168, "spacing": -12, "color": "#101214" },
+    { "type": "text", "x": 28, "y": 246, "w": 150, "h": 18, "text": "Percent processor", "font": "Arial", "weight": 700, "size": 13, "color": "#101214" },
+    { "type": "text", "x": 184, "y": 246, "w": 150, "h": 18, "text": "{cpu.temp} °C  {cpu.clock} MHz", "font": "Arial", "size": 13, "align": "right", "color": "#101214" },
+    { "type": "cores", "x": 28, "y": 274, "w": 306, "h": 50, "shape": "bars", "gap": 3, "radius": 0, "color": "#101214", "color2": "none", "track": "#10121414" },
+    { "type": "text", "x": 28, "y": 348, "w": 120, "h": 50, "text": "{gpu}", "font": "Arial Black", "weight": 900, "size": 44, "spacing": -3, "color": "#E5231B" },
+    { "type": "text", "x": 130, "y": 348, "w": 100, "h": 50, "text": "{ram}", "font": "Arial Black", "weight": 900, "size": 44, "spacing": -3, "color": "#1D4ED8" },
+    { "type": "text", "x": 232, "y": 348, "w": 110, "h": 50, "text": "{vram}", "font": "Arial Black", "weight": 900, "size": 44, "spacing": -3, "color": "#101214" },
+    { "type": "bar", "x": 28, "y": 402, "w": 90, "h": 8, "value": "gpu", "radius": 0, "color": "#E5231B", "track": "#10121418" },
+    { "type": "bar", "x": 130, "y": 402, "w": 90, "h": 8, "value": "ram", "radius": 0, "color": "#1D4ED8", "track": "#10121418" },
+    { "type": "bar", "x": 232, "y": 402, "w": 102, "h": 8, "value": "vram", "radius": 0, "color": "#101214", "track": "#10121418" },
+    { "type": "text", "x": 28, "y": 414, "w": 90, "h": 18, "text": "Graphics", "font": "Arial", "size": 12, "color": "#101214" },
+    { "type": "text", "x": 130, "y": 414, "w": 90, "h": 18, "text": "Memory", "font": "Arial", "size": 12, "color": "#101214" },
+    { "type": "text", "x": 232, "y": 414, "w": 102, "h": 18, "text": "Graphics memory", "font": "Arial", "size": 12, "color": "#101214" },
+    { "type": "list", "x": 24, "y": 450, "w": 314, "h": 88, "rows": 5, "list": "cpu", "font": "Arial", "size": 12.5, "ink": "#101214", "color": "#E5231B" },
+    { "type": "box", "x": 0, "y": 556, "w": 360, "h": 84, "color": "#101214", "radius": 0 },
+    { "type": "graph", "x": 0, "y": 556, "w": 360, "h": 84, "value": "net.down", "max": 0, "style": "bars", "segments": 50, "gap": 2, "color": "#E5231B" },
+    { "type": "text", "x": 28, "y": 566, "w": 150, "h": 18, "text": "{net.down}", "font": "Arial", "weight": 700, "size": 13, "color": "#FFFFFF" },
+    { "type": "text", "x": 184, "y": 566, "w": 150, "h": 18, "text": "Ping {ping} ms", "font": "Arial", "size": 13, "align": "right", "color": "#FFFFFF" }
+  ]
+}

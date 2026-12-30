@@ -1,0 +1,9 @@
+* text=auto
+*.pb text eol=crlf
+*.pbi text eol=crlf
+*.ps1 text eol=crlf
+*.json text
+*.obj binary
+*.bin binary
+*.png binary
+*.jpg binary

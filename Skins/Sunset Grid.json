@@ -1,0 +1,21 @@
+{
+  "format": "DeskMeter design 1",
+  "canvas": { "name": "Sunset Grid", "author": "ZebnClaude", "w": 640, "h": 380, "color": "#0B0524", "image": "images/sunset.jpg", "radius": 16, "border": "#FF4FA0", "borderwidth": 1.5 },
+  "items": [
+    { "type": "text", "x": 220, "y": 88, "w": 200, "h": 74, "text": "{time}", "font": "Bahnschrift", "weight": 700, "size": 58, "italic": true, "align": "center", "color": "#3B0F63" },
+    { "type": "text", "x": 24, "y": 18, "w": 180, "h": 20, "text": "PROCESSOR", "font": "Bahnschrift", "size": 13, "spacing": 3, "color": "#28D8FF", "glow": 5 },
+    { "type": "text", "x": 22, "y": 34, "w": 190, "h": 66, "text": "{cpu}%", "font": "Bahnschrift", "weight": 700, "size": 54, "italic": true, "color": "#FFFFFF", "glow": 10, "value": "cpu", "hot": 90, "hotcolor": "#FFE066" },
+    { "type": "text", "x": 24, "y": 100, "w": 190, "h": 20, "text": "{cpu.temp} °C   {cpu.clock} MHz", "font": "Bahnschrift", "size": 13, "color": "#FFB8DC" },
+    { "type": "text", "x": 436, "y": 18, "w": 180, "h": 20, "text": "GRAPHICS", "font": "Bahnschrift", "size": 13, "spacing": 3, "align": "right", "color": "#28D8FF", "glow": 5 },
+    { "type": "text", "x": 426, "y": 34, "w": 192, "h": 66, "text": "{gpu}%", "font": "Bahnschrift", "weight": 700, "size": 54, "italic": true, "align": "right", "color": "#FFFFFF", "glow": 10, "value": "gpu", "hot": 90, "hotcolor": "#FFE066" },
+    { "type": "text", "x": 426, "y": 100, "w": 190, "h": 20, "text": "{gpu.temp} °C   {gpu.clock} MHz", "font": "Bahnschrift", "size": 13, "align": "right", "color": "#FFB8DC" },
+    { "type": "text", "x": 24, "y": 192, "w": 44, "h": 16, "text": "RAM", "font": "Bahnschrift", "size": 12, "spacing": 1, "color": "#FFFFFF" },
+    { "type": "bar", "x": 70, "y": 195, "w": 130, "h": 10, "value": "ram", "segments": 20, "gap": 2, "radius": 1, "color": "#28D8FF", "color2": "#FF3FA8", "track": "#FFFFFF20", "glow": 3 },
+    { "type": "text", "x": 572, "y": 192, "w": 44, "h": 16, "text": "VRAM", "font": "Bahnschrift", "size": 12, "spacing": 1, "align": "right", "color": "#FFFFFF" },
+    { "type": "bar", "x": 440, "y": 195, "w": 130, "h": 10, "value": "vram", "dir": "left", "segments": 20, "gap": 2, "radius": 1, "color": "#28D8FF", "color2": "#FF3FA8", "track": "#FFFFFF20", "glow": 3 },
+    { "type": "cores", "x": 24, "y": 246, "w": 592, "h": 92, "shape": "bars", "segments": 12, "gap": 3, "radius": 1, "color": "#28D8FF", "color2": "#FF3FA8", "track": "#FFFFFF12" },
+    { "type": "text", "x": 24, "y": 348, "w": 200, "h": 18, "text": "↓ {net.down}", "font": "Bahnschrift", "size": 13, "color": "#28D8FF" },
+    { "type": "text", "x": 220, "y": 348, "w": 200, "h": 18, "text": "PING {ping} ms", "font": "Bahnschrift", "size": 13, "align": "center", "color": "#FFFFFF" },
+    { "type": "text", "x": 416, "y": 348, "w": 200, "h": 18, "text": "↑ {net.up}", "font": "Bahnschrift", "size": 13, "align": "right", "color": "#FF7AC4" }
+  ]
+}

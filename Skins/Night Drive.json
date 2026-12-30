@@ -1,0 +1,32 @@
+{
+  "format": "DeskMeter design 1",
+  "canvas": { "name": "Night Drive", "author": "ZebnClaude", "w": 900, "h": 340, "color": "#0C0D0F", "image": "images/carbon.png", "fit": "tile", "radius": 90, "border": "#3A3E44", "borderwidth": 3 },
+  "items": [
+    { "type": "box", "x": 14, "y": 14, "w": 312, "h": 312, "color": "#A8AEB6", "color2": "#24272B", "radius": 156 },
+    { "type": "box", "x": 20, "y": 20, "w": 300, "h": 300, "color": "#050607", "color2": "#1B1E22", "radius": 150 },
+    { "type": "box", "x": 574, "y": 14, "w": 312, "h": 312, "color": "#A8AEB6", "color2": "#24272B", "radius": 156 },
+    { "type": "box", "x": 580, "y": 20, "w": 300, "h": 300, "color": "#050607", "color2": "#1B1E22", "radius": 150 },
+    { "type": "ring", "x": 98, "y": 98, "w": 144, "h": 144, "value": "cpu.temp", "min": 20, "max": 100, "thick": 4, "segments": 40, "gap": 2, "color": "#30A0FF", "color2": "#FF3A30", "track": "#FFFFFF14" },
+    { "type": "ring", "x": 658, "y": 98, "w": 144, "h": 144, "value": "gpu.temp", "min": 20, "max": 100, "thick": 4, "segments": 40, "gap": 2, "color": "#30A0FF", "color2": "#FF3A30", "track": "#FFFFFF14" },
+    { "type": "text", "x": 110, "y": 226, "w": 120, "h": 18, "text": "CPU  %", "font": "Bahnschrift", "size": 13, "spacing": 2, "align": "center", "color": "#9AA2AC" },
+    { "type": "digits", "x": 122, "y": 252, "w": 96, "h": 36, "text": "{cpu.temp}°", "align": "center", "color": "#FF8A3A", "track": "#FFFFFF0A", "thick": 4, "glow": 4, "value": "cpu.temp", "hot": 85 },
+    { "type": "text", "x": 670, "y": 226, "w": 120, "h": 18, "text": "GPU  %", "font": "Bahnschrift", "size": 13, "spacing": 2, "align": "center", "color": "#9AA2AC" },
+    { "type": "digits", "x": 682, "y": 252, "w": 96, "h": 36, "text": "{gpu.temp}°", "align": "center", "color": "#FF8A3A", "track": "#FFFFFF0A", "thick": 4, "glow": 4, "value": "gpu.temp", "hot": 85 },
+    { "type": "dial", "x": 28, "y": 28, "w": 284, "h": 284, "value": "cpu", "major": 10, "minor": 4, "size": 17, "thick": 7, "color": "#FF3326", "color2": "#F2F5F8", "ink": "#F2F5F8", "track": "#15181B", "glow": 8, "hot": 80, "hotcolor": "#FF3326" },
+    { "type": "dial", "x": 588, "y": 28, "w": 284, "h": 284, "value": "gpu", "major": 10, "minor": 4, "size": 17, "thick": 7, "color": "#FF3326", "color2": "#F2F5F8", "ink": "#F2F5F8", "track": "#15181B", "glow": 8, "hot": 80, "hotcolor": "#FF3326" },
+    { "type": "box", "x": 342, "y": 30, "w": 216, "h": 280, "color": "#020304", "color2": "#0E1114", "radius": 18, "border": "#FFFFFF1E", "borderwidth": 1 },
+    { "type": "text", "x": 358, "y": 42, "w": 100, "h": 20, "text": "{time}", "font": "Bahnschrift", "size": 15, "color": "#F2F5F8" },
+    { "type": "text", "x": 442, "y": 42, "w": 100, "h": 20, "text": "{weekday}", "font": "Bahnschrift", "size": 13, "align": "right", "color": "#9AA2AC" },
+    { "type": "digits", "x": 356, "y": 76, "w": 144, "h": 62, "text": "{cpu.clock}", "align": "right", "color": "#F2F5F8", "track": "#FFFFFF0C", "thick": 7, "glow": 3 },
+    { "type": "text", "x": 504, "y": 118, "w": 44, "h": 20, "text": "MHz", "font": "Bahnschrift", "size": 13, "color": "#9AA2AC" },
+    { "type": "text", "x": 358, "y": 152, "w": 100, "h": 16, "text": "RAM", "font": "Bahnschrift", "size": 12, "spacing": 1, "color": "#9AA2AC" },
+    { "type": "text", "x": 422, "y": 152, "w": 120, "h": 16, "text": "{ram.used}", "font": "Bahnschrift", "size": 12, "align": "right", "color": "#F2F5F8" },
+    { "type": "bar", "x": 358, "y": 170, "w": 184, "h": 9, "value": "ram", "segments": 30, "gap": 2, "radius": 1, "color": "#30A0FF", "color2": "#FF3A30", "track": "#FFFFFF16" },
+    { "type": "text", "x": 358, "y": 188, "w": 100, "h": 16, "text": "VRAM", "font": "Bahnschrift", "size": 12, "spacing": 1, "color": "#9AA2AC" },
+    { "type": "text", "x": 422, "y": 188, "w": 120, "h": 16, "text": "{vram.used}", "font": "Bahnschrift", "size": 12, "align": "right", "color": "#F2F5F8" },
+    { "type": "bar", "x": 358, "y": 206, "w": 184, "h": 9, "value": "vram", "segments": 30, "gap": 2, "radius": 1, "color": "#30A0FF", "color2": "#FF3A30", "track": "#FFFFFF16" },
+    { "type": "graph", "x": 358, "y": 226, "w": 184, "h": 40, "value": "gpu", "value2": "cpu", "style": "line", "thick": 1.6, "color": "#FF8A3A", "color2": "#30A0FF", "track": "#FFFFFF0C" },
+    { "type": "text", "x": 358, "y": 274, "w": 92, "h": 18, "text": "↓ {net.down}", "font": "Bahnschrift", "size": 12, "color": "#F2F5F8" },
+    { "type": "text", "x": 450, "y": 274, "w": 92, "h": 18, "text": "{ping} ms", "font": "Bahnschrift", "size": 12, "align": "right", "color": "#F2F5F8", "value": "ping", "warn": 60, "hot": 120 }
+  ]
+}
