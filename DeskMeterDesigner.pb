@@ -66,7 +66,7 @@ Global menuOpen, menuArrange, menuContext
 Global NewMap openItem$() ; menu item -> file
 Global NewMap command$() ; menu item or button -> command
 Global NewMap ctl.CTL()
-Global scale.f = 1, panX.f, panY.f, fit = #True, grid, json, live, started, demoSecond = 141, statusError, testing
+Global scale.f = 1, panX.f, panY.f, fit = #True, grid, json, live, started, demoSecond = 141, statusError, testing, showTill.q
 Global doing, handle, downX.f, downY.f, moved, guideX.f = -1e9, guideY.f = -1e9, frameX.f, frameY.f, bounds.AREA, space
 Global Dim start.AREA(#MaxItems + 1)
 Global paletteHover = -1, paletteDown = -1
@@ -255,9 +255,11 @@ Procedure SizeSelection(dx.d, dy.d, free, proportional)
 EndProcedure
 
 Procedure ZoomAt(x.f, y.f, factor.f)
-  Protected before.f = scale
+  Protected before.f = scale, *c.ITEM = ItemAt(0), w.f = AUI::ControlGetWidth(canvas), h.f = AUI::ControlGetHeight(canvas)
   scale * factor : If scale < 0.1 : scale = 0.1 : ElseIf scale > 8 : scale = 8 : EndIf
   panX = x - (x - panX) * scale / before : panY = y - (y - panY) * scale / before : fit = #False
+  If *c\n[#K_W] * scale <= w : panX = Round((w - *c\n[#K_W] * scale) / 2, #PB_Round_Nearest) : EndIf ; a design that is smaller than the view stays in its centre
+  If *c\n[#K_H] * scale <= h : panY = Round((h - *c\n[#K_H] * scale) / 2, #PB_Round_Nearest) : EndIf
 EndProcedure
 
 ; --- Commands ---
@@ -412,11 +414,22 @@ Procedure ShowOnDesktop()
   If LCase(GetPathPart(doc\file$)) <> LCase(folder$) : Say("DeskMeter only shows designs from " + folder$, #True) : ProcedureReturn : EndIf
   file = CreateFile(#PB_Any, path$ + "Show.txt") : If file : WriteString(file, GetFilePart(doc\file$), #PB_UTF8) : CloseFile(file) : EndIf
   mutex = OpenMutex_(#SYNCHRONIZE, #False, "DeskMeter_ZebnClaude") : code = GetLastError_()
+  showTill = ElapsedMilliseconds() + 5000
   If mutex : CloseHandle_(mutex)
   ElseIf code = #ERROR_FILE_NOT_FOUND
-    If RunProgram(path$ + "DeskMeter.exe", "", path$) = 0 : Say("DeskMeter.exe is not beside the designer", #True) : ProcedureReturn : EndIf
+    If RunProgram(path$ + "DeskMeter.exe", "", path$) = 0 : Say("DeskMeter.exe is not beside the designer", #True) : showTill = 0 : DeleteFile(path$ + "Show.txt") : ProcedureReturn : EndIf
+    showTill + 15000 ; it has to start first
   EndIf
-  Say("DeskMeter shows it in a moment. Every time you save, the desktop follows.")
+  Say("Waiting for DeskMeter …")
+EndProcedure
+
+Procedure CheckShown() ; DeskMeter deletes Show.txt when it has read it
+  Protected show$ = GetPathPart(ProgramFilename()) + "Show.txt"
+  If showTill = 0 : ProcedureReturn : EndIf
+  If FileSize(show$) < 0 : showTill = 0 : Say("DeskMeter shows it now. Every time you save, the desktop follows.")
+  ElseIf ElapsedMilliseconds() > showTill
+    showTill = 0 : DeleteFile(show$) : Say("DeskMeter does not answer. Is it running from another folder? Exit it there, then try again.", #True)
+  EndIf
 EndProcedure
 
 Procedure SetJson(on)
@@ -880,7 +893,7 @@ Procedure BuildWindow()
   SetWindowColor(0, AUI::ThemeBackground()) : AUI::ThemeTitleBar(WindowID(0))
   view = AUI::ViewCreate(WindowID(0), 0, 0, WindowWidth(0), WindowHeight(0))
   bNew = Button(@x, 54, "New", "", "An empty canvas (Ctrl+N)") : bOpen = Button(@x, 70, "Open …", "", "Ctrl+O") : bSave = Button(@x, 54, "Save", "", "Ctrl+S") : bSaveAs = Button(@x, 74, "Save as …", "", "Under a new name, so the original stays") : x + 10
-  bUndo = Button(@x, 56, "Undo", "undo", "Ctrl+Z") : bRedo = Button(@x, 56, "Redo", "redo", "Ctrl+Y") : bArrange = Button(@x, 84, "Arrange …", "", "Align, distribute, front and back") : bFit = Button(@x, 42, "Fit", "fit", "The whole design (Ctrl+0)") : x + 8
+  bUndo = Button(@x, 56, "Undo", "undo", "Ctrl+Z") : bRedo = Button(@x, 56, "Redo", "redo", "Ctrl+Y") : bArrange = Button(@x, 84, "Arrange …", "", "Align, distribute, front and back") : bFit = Button(@x, 68, "Centre", "fit", "The whole design, in the middle (Ctrl+0)") : x + 8
   sGrid = AUI::SwitchCreate(view, x, 8, 86, 32, "Grid") : x + 92 : sLive = AUI::SwitchCreate(view, x, 8, 116, 32, "Live values") : x + 122
   bJson = Button(@x, 64, "JSON", "", "The design as text")
   bShow = AUI::ButtonCreate(view, 0, 0, 150, 32, "Show on desktop") : AUI::ControlSetTooltip(bShow, "Saves the design and shows it in DeskMeter")
@@ -932,6 +945,7 @@ Procedure Handle(event)
     Case #Ev_Text : ForEach ctl() : If ctl()\key = #K_Text And ctl()\part = 0 : i = Val(MapKey(ctl())) : AUI::ControlFocus(i) : AUI::TextFieldSelect(i, 0, 32767) : Break : EndIf : Next
     Case #PB_Event_SizeWindow : Resize_() : PostEvent(#Ev_Place)
     Case #PB_Event_Timer
+      CheckShown()
       If live = 0 : demoSecond + 1 : HW::Lock() : Demo(demoSecond) : HW::Unlock() : EndIf
       If doing = 0 : AUI::CustomRedraw(canvas) : AUI::CustomRedraw(palette) : EndIf
     Case #PB_Event_Menu
@@ -1006,7 +1020,10 @@ Procedure Test(file$)
   For t = 1 To #Types - 1 : AddAt(t, 210, 130) : Remember() : Wait_(40) : Expect(type(t)\label$ + " has properties", Str(Bool(MapSize(ctl()) > 5)), "1") : Next
   Expect("all added", Str(Items()), Str(#Types)) : Expect("layers", Str(AUI::ListCount(layers)), Str(#Types)) : before$ = Text(@doc)
   For t = 1 To #Types - 1 : Step_(-1) : Next : Wait_(50) : Expect("undo everything", Str(Items()), "1") : For t = 1 To #Types - 1 : Step_(1) : Next : Expect("redo everything", Text(@doc), before$)
-  NewDesign() : *i = AddAt(#T_Box, 100, 100) : SetPlace(1, 50, 50, 100, 60) : Remember() : Wait_(50)
+  *i = ItemAt(0) : ZoomAt(900, 700, 0.001) : Expect("zoomed out, in the centre", Str(Bool(Abs(panX * 2 + *i\n[#K_W] * scale - AUI::ControlGetWidth(canvas)) <= 1 And Abs(panY * 2 + *i\n[#K_H] * scale - AUI::ControlGetHeight(canvas)) <= 1)), "1")
+  panX = -300 : panY = 900 : Command("fit") : Fit_(AUI::ControlGetWidth(canvas), AUI::ControlGetHeight(canvas)) : Expect("button Centre", Str(Bool(Abs(panX * 2 + *i\n[#K_W] * scale - AUI::ControlGetWidth(canvas)) <= 1 And Abs(panY * 2 + *i\n[#K_H] * scale - AUI::ControlGetHeight(canvas)) <= 1 And scale > 0.5)), "1")
+  fit = #False : scale = 1 : panX = 10 : panY = 10
+  NewDesign() : *i = AddAt(#T_Box, 100, 100) : SetPlace(1, 50, 50, 100, 60) : Remember() : Wait_(50) : fit = #False : scale = 1 : panX = 10 : panY = 10
   Drag_(100, 80, 131, 97) : Expect("move, snaps to the centre line", PlaceOf(1), "81,70,100,60")
   Drag_(181, 127, 211, 157) : Expect("resize at the corner", PlaceOf(1), "81,70,129,90") : Drag_(81, 67, 101, 77) : Expect("resize at the other corner", PlaceOf(1), "101,80,109,80")
   Drag_(150, 100, 52, 100) : Expect("snaps to the edge", PlaceOf(1), "0,80,109,80") : Drag_(50, 100, 207, 100) : Expect("snaps to the centre", PlaceOf(1), "155.5,80,109,80")

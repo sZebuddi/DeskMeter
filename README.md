@@ -3,6 +3,8 @@
 Meters for the desktop, modelled on a set of Rainmeter skins, written in PureBasic with [AsmUI](https://github.com/deepbluemind74/AsmUI).
 No Rainmeter, no Lua, and HWiNFO is not needed. Author: ZebnClaude
 
+**[Download](https://github.com/sZebuddi/DeskMeter/releases/latest)** | **[Manual (PDF)](DeskMeter-Manual.pdf)**
+
 **The look of the classic panels is the work of [SilverAzide](https://github.com/SilverAzide): they are modelled on [Gadgets](https://github.com/SilverAzide/Gadgets), the
 Rainmeter suite that one of us has used for years.** If you use Rainmeter, get the original: it does far more, such as weather, calendar and battery. Thank you, SilverAzide!
 
@@ -19,10 +21,10 @@ LCARS, Night Drive, Orbit, Poster, Reactor, Sunset Grid, and **Zeb Classic**, th
 
 ![LCARS](Pictures/LCARS.png)
 
-*LCARS is newer than the ZIP of v1.1. To add it, put [LCARS.json](Skins/LCARS.json) into the folder `Skins` beside `DeskMeter.exe`.*
+*LCARS*
 
 - **Move**: right button > **Unlock to move the panels**. All panels come to the front with a yellow frame; drag them with the left button, they
-  snap to the screen edges and to the panels beside them. Hold Ctrl to move them without snapping. A panel that is mostly hidden by another one moves to a free place. Then **Lock the panels**.
+  snap to the screen edges and to the panels beside them. They always stay 5 pixels away from the edge. Hold Ctrl to move them without snapping. A panel that is mostly hidden by another one moves to a free place. Then **Lock the panels**.
 - **Menu**: right button on a panel, or the icon beside the clock. Lock, interface, show or hide, designer, size, opacity, layer, standard positions, sensor check, exit.
 - **Ping**: right button > **Ping address**, for example the server of your game, also with a port: `my.server.com:27015`. `off` switches it off.
   If the server does not answer a ping, DeskMeter times how long opening a TCP connection takes, shown as `9.7 ms (TCP)`; no data is sent. If that
@@ -88,6 +90,7 @@ Only AMD Ryzen is supported this way; for Intel use HWiNFO. DeskMeter only reads
 | `Skins\` | the designs; `images\Make-Images.ps1` draws their pictures |
 | `Hardware.pbi` | reads all values in a thread, usable in your own programs |
 | `Net_Tools.pbi` | ping and name lookup |
+| `Manual\` | the text of the manual; `Make-Manual.ps1` makes the PDF |
 | `AsmUI\` | AsmUI 1.10.0, our copy of 1.9.0 with two more events; licence in the folder |
 
 ## Limits

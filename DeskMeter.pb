@@ -20,6 +20,7 @@ UsePNGImageEncoder()
 #Row = 15 ; height of a line
 #Gap = 8 ; between the panels
 #Edge = 6 ; inside a panel
+#Margin = 5 ; pixels between a panel and the edge of the screen, always
 
 Enumeration ; the panels, #TopCpu to #TopVram are the first five
   #P_Gpu = HW::#TopVram + 1
@@ -394,6 +395,22 @@ Procedure Grip(window) ; the mouse goes on while the event is on its way, so the
   GetCursorPos_(@mouse) : GetWindowRect_(window, @place) : gripX = mouse\x - place\left : gripY = mouse\y - place\top
 EndProcedure
 
+Procedure WorkArea(*place.RECT, *work.RECT) ; without the taskbar, of the monitor this place is on or nearest to
+  Protected info.MONITORINFO : info\cbSize = SizeOf(MONITORINFO)
+  If GetMonitorInfo_(MonitorFromRect_(*place, 2), @info) : CopyStructure(@info\rcWork, *work, RECT) : Else : SystemParametersInfo_(#SPI_GETWORKAREA, 0, *work, 0) : EndIf
+EndProcedure
+
+Procedure KeepInside(*area.RECT, *work.RECT) ; a panel that is larger than the screen can be moved freely in that direction
+  Protected width = *area\right - *area\left, height = *area\bottom - *area\top
+  If width <= *work\right - *work\left - 2 * #Margin
+    If *area\left < *work\left + #Margin : *area\left = *work\left + #Margin : ElseIf *area\right > *work\right - #Margin : *area\left = *work\right - #Margin - width : EndIf
+    *area\right = *area\left + width
+  EndIf
+  If height <= *work\bottom - *work\top - 2 * #Margin
+    If *area\top < *work\top + #Margin : *area\top = *work\top + #Margin : ElseIf *area\bottom > *work\bottom - #Margin : *area\top = *work\bottom - #Margin - height : EndIf
+    *area\bottom = *area\top + height
+  EndIf
+EndProcedure
 Procedure WindowProc(window, message, wParam, lParam)
   Protected *position.WINDOWPOS, *area.RECT, i, near = Pixels(#Gap), width, height, other.RECT, work.RECT, dx, dy, mouse.POINT
   Select message
@@ -410,12 +427,12 @@ Procedure WindowProc(window, message, wParam, lParam)
       *area = lParam : width = *area\right - *area\left : height = *area\bottom - *area\top : dx = near : dy = near
       GetCursorPos_(@mouse)
       *area\left = mouse\x - gripX : *area\top = mouse\y - gripY : *area\right = *area\left + width : *area\bottom = *area\top + height
-      If GetAsyncKeyState_(#VK_CONTROL) & $8000 : ProcedureReturn #True : EndIf
-      SystemParametersInfo_(#SPI_GETWORKAREA, 0, @work, 0)
-      If Abs(*area\left - work\left - near) < Abs(dx) : dx = *area\left - work\left - near : EndIf
-      If Abs(*area\right - work\right + near) < Abs(dx) : dx = *area\right - work\right + near : EndIf
-      If Abs(*area\top - work\top - near) < Abs(dy) : dy = *area\top - work\top - near : EndIf
-      If Abs(*area\bottom - work\bottom + near) < Abs(dy) : dy = *area\bottom - work\bottom + near : EndIf
+      other\left = mouse\x : other\top = mouse\y : other\right = mouse\x + 1 : other\bottom = mouse\y + 1 : WorkArea(@other, @work) ; the monitor with the mouse, so a panel can go to another one
+      If GetAsyncKeyState_(#VK_CONTROL) & $8000 : KeepInside(*area, @work) : ProcedureReturn #True : EndIf
+      If Abs(*area\left - work\left - #Margin) < Abs(dx) : dx = *area\left - work\left - #Margin : EndIf
+      If Abs(*area\right - work\right + #Margin) < Abs(dx) : dx = *area\right - work\right + #Margin : EndIf
+      If Abs(*area\top - work\top - #Margin) < Abs(dy) : dy = *area\top - work\top - #Margin : EndIf
+      If Abs(*area\bottom - work\bottom + #Margin) < Abs(dy) : dy = *area\bottom - work\bottom + #Margin : EndIf
       For i = 0 To last
         If IsWindow(i) = 0 Or WindowID(i) = window Or panel(i)\visible = 0 : Continue : EndIf
         GetWindowRect_(WindowID(i), @other)
@@ -432,6 +449,7 @@ Procedure WindowProc(window, message, wParam, lParam)
       Next
       If Abs(dx) < near : *area\left - dx : *area\right = *area\left + width : EndIf
       If Abs(dy) < near : *area\top - dy : *area\bottom = *area\top + height : EndIf
+      KeepInside(*area, @work)
       ProcedureReturn #True
   EndSelect
   ProcedureReturn #PB_ProcessPureBasicEvents
@@ -440,14 +458,15 @@ EndProcedure
 Procedure Heights()
   Protected i
   For i = 0 To #Panels - 1 : panel(i)\width = 190 : panel(i)\height = 236 : Next
-  panel(#P_Gpu)\width = 205
   panel(#P_Cpu)\height = 97 + (HW::CoreCount() + 2) * #Row + 64
   panel(#P_Net)\height = 248
   panel(#P_Drives)\height = 28 + HW::DriveCount() * #DriveHeight + 54
 EndProcedure
 
 Procedure ApplyPanel(i) ; size, position, opacity, layer
-  Protected width = Pixels(panel(i)\width), height = Pixels(panel(i)\height), after = #HWND_NOTOPMOST
+  Protected width = Pixels(panel(i)\width), height = Pixels(panel(i)\height), after = #HWND_NOTOPMOST, area.RECT, work.RECT
+  area\left = panel(i)\x : area\top = panel(i)\y : area\right = area\left + width : area\bottom = area\top + height
+  WorkArea(@area, @work) : KeepInside(@area, @work) : panel(i)\x = area\left : panel(i)\y = area\top
   If layer = #Layer_Top Or locked = 0 : after = #HWND_TOPMOST : ElseIf layer = #Layer_Desktop : after = #HWND_BOTTOM : EndIf
   quiet = #True
   If after = #HWND_BOTTOM : SetWindowPos_(WindowID(i), #HWND_NOTOPMOST, 0, 0, 0, 0, #SWP_NOMOVE | #SWP_NOSIZE | #SWP_NOACTIVATE) : EndIf
@@ -477,41 +496,41 @@ EndProcedure
 Procedure Place(i, x, y, *work.RECT) ; here if it is free and on the screen, otherwise at the free place that is nearest to the top left
   Protected gap = Pixels(#Gap), px, py, width = Pixels(panel(i)\width), height = Pixels(panel(i)\height), least.f = 1e9, now.f
   panel(i)\placed = #False
-  If Covered(i, x, y) > 0 Or x < *work\left Or x + width > *work\right Or y + height > *work\bottom
-    py = *work\top + gap
+  If Covered(i, x, y) > 0 Or x < *work\left + #Margin Or y < *work\top + #Margin Or x + width > *work\right - #Margin Or y + height > *work\bottom - #Margin
+    py = *work\top + #Margin
     Repeat
-      px = *work\left + gap
+      px = *work\left + #Margin
       Repeat
         now = Covered(i, px, py)
         If now < least : least = now : x = px : y = py : EndIf ; if the screen is full, where it covers the least
         px + gap
-      Until px + width > *work\right Or least = 0
+      Until px + width > *work\right - #Margin Or least = 0
       py + gap
-    Until py + height > *work\bottom Or least = 0
+    Until py + height > *work\bottom - #Margin Or least = 0
   EndIf
   panel(i)\x = x : panel(i)\y = y : panel(i)\placed = #True
 EndProcedure
 
 Procedure ArrangeIn(all, *work.RECT) ; the lists at the top, the rest in columns at the right edge
-  Protected i, x, y, gap = Pixels(#Gap), right = *work\right, column = *work\right
+  Protected i, x, y, gap = Pixels(#Gap), right = *work\right + gap - #Margin, column = *work\right - #Margin
   If all : For i = 0 To last : panel(i)\placed = #False : Next : EndIf
-  y = *work\top + gap
+  y = *work\top + #Margin
   For i = #P_Cpu To #P_Drives
     If panel(i)\visible = 0 : Continue : EndIf
-    If y > *work\top + gap And y + Pixels(panel(i)\height) > *work\bottom : right - Pixels(panel(i)\width) - gap : y = *work\top + gap : EndIf
+    If y > *work\top + #Margin And y + Pixels(panel(i)\height) > *work\bottom - #Margin : right - Pixels(panel(i)\width) - gap : y = *work\top + #Margin : EndIf
     column = right - Pixels(panel(i)\width) - gap
     If panel(i)\placed = 0 : Place(i, column, y, *work) : EndIf
     y + Pixels(panel(i)\height) + gap
   Next
-  x = *work\left + gap : y = *work\top + gap
+  x = *work\left + #Margin : y = *work\top + #Margin
   For i = 0 To #P_Gpu
     If panel(i)\visible = 0 : Continue : EndIf
-    If x > *work\left + gap And x + Pixels(panel(i)\width) > column : x = *work\left + gap : y + Pixels(panel(i)\height) + gap : EndIf
+    If x > *work\left + #Margin And x + Pixels(panel(i)\width) > column : x = *work\left + #Margin : y + Pixels(panel(i)\height) + gap : EndIf
     If panel(i)\placed = 0 : Place(i, x, y, *work) : EndIf
     x + Pixels(panel(i)\width) + gap
   Next
   For i = #Panels To last
-    If panel(i)\visible And panel(i)\placed = 0 : Place(i, *work\left + gap, *work\top + gap, *work) : EndIf
+    If panel(i)\visible And panel(i)\placed = 0 : Place(i, *work\left + #Margin, *work\top + #Margin, *work) : EndIf
   Next
 EndProcedure
 
@@ -550,7 +569,7 @@ Procedure ChangeZoom(new) ; the distances grow with the panels, measured from th
     panel(i)\x = x : panel(i)\y = y
   Next
   For i = 0 To last
-    If panel(i)\visible And (Covered(i, panel(i)\x, panel(i)\y) > 0.02 Or panel(i)\y + Pixels(panel(i)\height) > work\bottom) : Place(i, panel(i)\x, panel(i)\y, @work) : EndIf
+    If panel(i)\visible And (Covered(i, panel(i)\x, panel(i)\y) > 0.02 Or panel(i)\y + Pixels(panel(i)\height) > work\bottom - #Margin) : Place(i, panel(i)\x, panel(i)\y, @work) : EndIf
   Next
 EndProcedure
 
@@ -805,7 +824,7 @@ Procedure TestLayout() ; no panel may cover another one, on any screen that has 
     For i = 0 To last
       If panel(i)\visible = 0 : Continue : EndIf
       If Covered(i, panel(i)\x, panel(i)\y) > 0 : bad + 1 : EndIf
-      If panel(i)\x < 0 Or panel(i)\y < 0 Or panel(i)\x + Pixels(panel(i)\width) > work\right Or panel(i)\y + Pixels(panel(i)\height) > work\bottom : off + 1 : EndIf
+      If panel(i)\x < #Margin Or panel(i)\y < #Margin Or panel(i)\x + Pixels(panel(i)\width) > work\right - #Margin Or panel(i)\y + Pixels(panel(i)\height) > work\bottom - #Margin : off + 1 : EndIf
     Next
     Expect("covered on " + Str(work\right) + "x" + Str(work\bottom), Str(bad), "0") : Expect("outside of " + Str(work\right) + "x" + Str(work\bottom), Str(off), "0")
   Next

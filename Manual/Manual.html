@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DeskMeter 1.2 Manual</title><meta name="author" content="ZebnClaude">
+<style>
+@page { size: A4; margin: 18mm 18mm 20mm; @bottom-left { content: "DeskMeter 1.2 Manual"; font: 8.5pt "Segoe UI"; color: #777; } @bottom-right { content: counter(page); font: 8.5pt "Segoe UI"; color: #777; } }
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 10.5pt/1.5 "Segoe UI", sans-serif; color: #1d2228; margin: 0; }
+.cover { width: 210mm; height: 296.9mm; background: #0d1117; color: #fff; padding: 30mm 20mm 20mm; break-after: page; }
+.cover h1 { font-size: 46pt; line-height: 1; margin: 0 0 5mm; padding: 0; border: 0; break-before: auto; color: #fff; }
+.cover p { font-size: 15pt; color: #a9b4c0; margin: 0 0 14mm; }
+.cover img { width: 170mm; border-radius: 3mm; }
+.cover .by { font-size: 10.5pt; margin: 12mm 0 0; }
+h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1mm solid #f59000; break-before: page; }
+h2 { font-size: 13pt; margin: 6mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.5mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+th { text-align: left; background: #edf0f3; }
+th, td { padding: 1.5mm 2.5mm; border-bottom: .2mm solid #cfd5db; vertical-align: top; }
+tr { break-inside: avoid; }
+code { font: 9pt Consolas, monospace; background: #eef1f4; padding: .3mm 1mm; border-radius: .8mm; }
+pre { font: 8.8pt/1.45 Consolas, monospace; background: #eef1f4; padding: 3mm 4mm; border-radius: 1.5mm; white-space: pre-wrap; break-inside: avoid; }
+figure { margin: 3mm 0 4mm; break-inside: avoid; }
+figure img { width: 100%; display: block; }
+figcaption { font-size: 9pt; color: #606a74; margin-top: 1.2mm; }
+.note { background: #fff5e3; border-left: 1.2mm solid #f59000; padding: 2.5mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.toc { list-style: none; padding: 0; font-size: 12pt; }
+.toc li { padding: 1.8mm 0; border-bottom: .2mm solid #dde2e7; display: flex; justify-content: space-between; }
+a { color: #0b62b8; text-decoration: none; }
+</style></head><body>
+<section class="cover"><h1>DeskMeter</h1><p>Manual for version 1.2</p><img src="../Pictures/LCARS.png" alt="The design LCARS"><p class="by">Desktop meters for Windows x64, with a designer to make your own.<br>ZebnClaude, December 2026</p></section>
+
+<h1 style="break-before:auto">Contents</h1>
+<ul class="toc">
+<li><a href="#start">1 &nbsp;First start</a><span>3</span></li>
+<li><a href="#panels">2 &nbsp;The nine classic panels</a><span>4</span></li>
+<li><a href="#menu">3 &nbsp;The menu</a><span>5</span></li>
+<li><a href="#temp">4 &nbsp;Temperatures and sensors</a><span>6</span></li>
+<li><a href="#designs">5 &nbsp;The designs</a><span>7</span></li>
+<li><a href="#designer">6 &nbsp;The designer</a><span>9</span></li>
+<li><a href="#values">7 &nbsp;Values you can show</a><span>11</span></li>
+<li><a href="#help">8 &nbsp;When something is wrong</a><span>12</span></li>
+<li><a href="#about">9 &nbsp;Limits, credits, licence</a><span>13</span></li>
+</ul>
+<p style="margin-top:6mm">All pictures in this manual show invented values.</p>
+
+<h1 id="start">1 &nbsp;First start</h1>
+<ol>
+<li>Download <b>DeskMeter-v1.2.zip</b> from <a href="https://github.com/sZebuddi/DeskMeter/releases">github.com/sZebuddi/DeskMeter/releases</a>.</li>
+<li>Unpack the <b>whole folder</b> to a local drive. DeskMeter saves its settings beside the program, so pick a folder you may write to, not <i>Program Files</i>.</li>
+<li>Start <b>DeskMeter.exe</b>. The panels appear on the desktop, and an icon appears beside the clock.</li>
+<li>Click a panel with the <b>right mouse button</b> to open the menu. Everything is in there.</li>
+</ol>
+<div class="note">The programs are not signed, so Windows may warn at the first start. The complete source is public, and you can build the programs yourself.</div>
+<h2>Move the panels</h2>
+<ol>
+<li>Right button on a panel &gt; <b>Unlock to move the panels</b>. All panels come to the front with a yellow frame.</li>
+<li>Drag them with the left button. They snap to the screen edges and to each other, and always stay 5 pixels away from the edge. Hold <b>Ctrl</b> to move them without snapping.</li>
+<li>Right button &gt; <b>Lock the panels</b>.</li>
+</ol>
+<p>A panel that ends up mostly hidden behind another one moves to a free place. <b>Back to the standard positions</b> in the menu puts everything back.</p>
+<h2>Start it with Windows</h2>
+<p>Press <b>Windows+R</b>, type <code>shell:startup</code> and press Enter. Put a shortcut to DeskMeter.exe into the folder that opens. Started this way, DeskMeter has no administrator rights; chapter 4 explains what that means for the CPU temperature.</p>
+<h2>Remove it</h2>
+<p>Choose <b>Exit</b> in the menu, delete the shortcut if you made one, and delete the folder.</p>
+
+<h1 id="panels">2 &nbsp;The nine classic panels</h1>
+<figure><img src="../Pictures/Classic-Panels.png" style="width:128mm;margin:auto" alt="The nine classic panels"></figure>
+<table>
+<tr><th style="width:42mm">Panel</th><th>What it shows</th></tr>
+<tr><td>Top CPU, Top GPU</td><td>The programs that keep the processor or the graphics card busiest, with their memory</td></tr>
+<tr><td>Top IO</td><td>The programs that read and write most</td></tr>
+<tr><td>Top RAM, Top VRAM</td><td>The programs that use most memory or graphics memory</td></tr>
+<tr><td>GPU Meter</td><td>Clock, graphics memory, temperature, fan and load</td></tr>
+<tr><td>CPU Meter</td><td>Clock, temperature, memory, page file and every thread</td></tr>
+<tr><td>Network Meter</td><td>Addresses, ping, speed and traffic</td></tr>
+<tr><td>Drives Meter</td><td>Space, load and speed of every local drive</td></tr>
+</table>
+<p>The external IP address is only looked up when you click its line. This asks the service <code>api.ipify.org</code>.</p>
+
+<h1 id="menu">3 &nbsp;The menu</h1>
+<p>Click a panel or design with the right button, or click the icon beside the clock.</p>
+<table>
+<tr><th style="width:62mm">Entry</th><th>What it does</th></tr>
+<tr><td>Unlock to move / Lock the panels</td><td>Switches moving on and off</td></tr>
+<tr><td>Interface</td><td>Shows the classic panels, or one design instead of them</td></tr>
+<tr><td>Show or hide</td><td>Switches each panel and each design on or off, so you can mix them</td></tr>
+<tr><td>Design your own …</td><td>Opens the designer</td></tr>
+<tr><td>Open the folder with the designs</td><td>Opens the folder <code>Skins</code></td></tr>
+<tr><td>Size</td><td>75 % to 250 %</td></tr>
+<tr><td>Opacity</td><td>60 % to 100 %</td></tr>
+<tr><td>Layer</td><td>Behind all windows, normal, or always on top</td></tr>
+<tr><td>Back to the standard positions …</td><td>Asks first, then forgets your own positions</td></tr>
+<tr><td>Hide IP addresses</td><td>Useful before you take a screenshot</td></tr>
+<tr><td>Look up the external IP</td><td>Asks api.ipify.org</td></tr>
+<tr><td>Ping address …</td><td>Chooses the server for the ping</td></tr>
+<tr><td>Set current / total traffic to zero</td><td>Starts counting again</td></tr>
+<tr><td>Sensor check …</td><td>Shows which source answers on your PC</td></tr>
+<tr><td>Restart as administrator</td><td>Needed to read the CPU temperature through PawnIO</td></tr>
+<tr><td>Exit</td><td>Closes DeskMeter</td></tr>
+</table>
+<h2>Ping, also for games</h2>
+<p>Enter the server of your game under <b>Ping address</b>, with a port if you know it: <code>my.server.com:27015</code>. Enter <code>off</code> for no ping. Until you change it, DeskMeter asks <code>www.google.com</code>.</p>
+<ul>
+<li><code>11.0 ms</code>: the server answered the ping.</li>
+<li><code>9.7 ms (TCP)</code>: it did not answer, so this is the time to open a TCP connection. No data is sent.</li>
+<li><code>(router)</code>: neither worked, so this is only the time to your router.</li>
+</ul>
+
+<h1 id="temp">4 &nbsp;Temperatures and sensors</h1>
+<p>Most values need nothing extra. Only the <b>CPU temperature</b> does, because Windows lets only a driver read it.</p>
+<table>
+<tr><th>Value</th><th>Source</th><th style="width:36mm">Administrator?</th></tr>
+<tr><td>Programs, CPU load, memory, network, drives</td><td>Windows</td><td>no</td></tr>
+<tr><td>GPU load and graphics memory</td><td>Windows, like the Task Manager</td><td>no</td></tr>
+<tr><td>GPU temperature, clock, fan</td><td>NVIDIA driver; for other cards, Windows</td><td>no</td></tr>
+<tr><td>CPU clock</td><td>PawnIO, otherwise Windows</td><td>with PawnIO: yes</td></tr>
+<tr><td>CPU temperature</td><td>PawnIO, otherwise HWiNFO64</td><td>with PawnIO: yes</td></tr>
+</table>
+<h2>AMD Ryzen: PawnIO</h2>
+<ol>
+<li>Install PawnIO from <a href="https://pawnio.eu">pawnio.eu</a>. It is a signed, open-source driver.</li>
+<li>Leave <code>AMDFamily17.bin</code> beside DeskMeter.exe. Despite its name, it is also right for newer Ryzen processors.</li>
+<li>Start DeskMeter from a local drive, not from a network drive.</li>
+<li>Menu &gt; <b>Restart as administrator</b>.</li>
+</ol>
+<h2>Intel, or without administrator rights: HWiNFO</h2>
+<p>Run HWiNFO64 with <b>Shared Memory Support</b> switched on in its settings. DeskMeter finds it by itself.</p>
+<h2>Sensor check</h2>
+<p>Menu &gt; <b>Sensor check</b> shows which source answers, and saves the text as <code>SensorCheck.txt</code> beside the program. Please add this text when you report a problem, and read it through first, because it describes your PC.</p>
+<div class="note">DeskMeter only reads the sensors. It never writes to the hardware.</div>
+
+<h1 id="designs">5 &nbsp;The designs</h1>
+<p>A design is a complete interface in one window. Choose one under <b>Interface</b>, or switch on several under <b>Show or hide</b>.</p>
+<figure><img src="../Pictures/Designs.png" alt="Five designs"><figcaption>Night Drive, Orbit, Poster, Reactor and Sunset Grid</figcaption></figure>
+<figure><img src="../Pictures/Zeb-Classic.png" style="width:150mm" alt="Zeb Classic"><figcaption>Zeb Classic, the nine classic panels as one design that you can change</figcaption></figure>
+<p>The seventh design, <b>LCARS</b>, is on the cover.</p>
+<h2>Designs from other people</h2>
+<p>Put the <code>.json</code> file into the folder <code>Skins</code> and its pictures into <code>Skins\images</code>. The design then appears in the menu under <b>Interface</b>.</p>
+
+<h1 id="designer">6 &nbsp;The designer</h1>
+<p>Menu &gt; <b>Design your own …</b> opens it with the design that is on the desktop.</p>
+<figure><img src="../Pictures/Designer.png" alt="The designer"><figcaption>Left: items to add, and the layers. Centre: the design. Right: the settings of the selected item.</figcaption></figure>
+<h2>Your first design in six steps</h2>
+<ol>
+<li>Click <b>New</b>.</li>
+<li>Click the tile <b>Ring</b>, or drag it onto the canvas.</li>
+<li>Choose under <b>Value</b> on the right what it shows, for example the CPU load.</li>
+<li>Add a <b>Text</b> and type <code>CPU {cpu} %</code>.</li>
+<li>Click <b>Save as …</b> and give it a name.</li>
+<li>Click <b>Show on desktop</b>. From now on the desktop follows every time you save.</li>
+</ol>
+<div class="note">To change one of the supplied designs, use <b>Save as …</b> first. That keeps the original.</div>
+<h2>Pictures and backgrounds</h2>
+<p>Drop PNG, JPEG or BMP files from the Explorer onto the canvas. They are copied to <code>Skins\images</code>. Click a picture with the right button and choose <b>Make it the background</b> to put it under everything. Set the canvas colour to <code>none</code> to let the items float on the desktop.</p>
+<h2>Test and share</h2>
+<p>The designer works with invented values, so every gauge shows something. <b>Live values</b> switches to those of your PC. <b>JSON</b> shows the design as text. To give a design away, pass on its <code>.json</code> file and its pictures.</p>
+<h2>Mouse and keys</h2>
+<table>
+<tr><th style="width:62mm">Mouse or key</th><th>What it does</th></tr>
+<tr><td>Drag an item, or its handles</td><td>Move or resize it. Ctrl = no snapping, Shift = keep the proportions when resizing</td></tr>
+<tr><td>Ctrl+click, or draw a frame</td><td>Select several items</td></tr>
+<tr><td>Alt+click</td><td>Select the item below</td></tr>
+<tr><td>Arrows, Shift+arrows</td><td>Move by 1 or by 10</td></tr>
+<tr><td>Wheel, Space+drag, Ctrl+0</td><td>Zoom, move the view, bring the whole design back to the middle (also the button <b>Centre</b>)</td></tr>
+<tr><td>Page up, Page down</td><td>One layer forward or backward</td></tr>
+<tr><td>Ctrl+C, X, V, D, A</td><td>Copy, cut, paste, duplicate, select all</td></tr>
+<tr><td>Ctrl+Z, Ctrl+Y</td><td>Undo, redo</td></tr>
+<tr><td>Delete, Esc</td><td>Delete, select nothing</td></tr>
+<tr><td>Ctrl+N, O, S, Ctrl+Shift+S</td><td>New, open, save, save as</td></tr>
+</table>
+
+<h1 id="values">7 &nbsp;Values you can show</h1>
+<p>Write a value in curly brackets inside a text. The designer lists them under <b>Insert a value</b>.</p>
+<table>
+<tr><th>You type</th><th>You see</th></tr>
+<tr><td><code>CPU {cpu} %</code></td><td>CPU 45 %</td></tr>
+<tr><td><code>{cpu.clock/1000:2} GHz</code></td><td>4.09 GHz (divided by 1000, two decimals)</td></tr>
+<tr><td><code>{time:%hh:%ii:%ss}</code></td><td>18:04:30</td></tr>
+<tr><td><code>{date:%dd.%mm.%yyyy}</code></td><td>30.12.2026</td></tr>
+</table>
+<table>
+<tr><th style="width:26mm">Group</th><th>Names</th></tr>
+<tr><td>Processor</td><td><code>cpu</code> <code>cpu.temp</code> <code>cpu.clock</code> <code>cpu.name</code> <code>cpu.cores</code> <code>core.1</code> and so on</td></tr>
+<tr><td>Graphics</td><td><code>gpu</code> <code>gpu.temp</code> <code>gpu.clock</code> <code>gpu.memclock</code> <code>gpu.fan</code> <code>gpu.name</code> <code>vram</code> <code>vram.used</code> <code>vram.free</code> <code>vram.total</code></td></tr>
+<tr><td>Memory</td><td><code>ram</code> <code>ram.used</code> <code>ram.free</code> <code>ram.total</code> <code>page</code> <code>page.used</code> <code>page.free</code> <code>page.total</code></td></tr>
+<tr><td>Network</td><td><code>net.down</code> <code>net.up</code> <code>net.down.bits</code> <code>net.up.bits</code> <code>net.peak</code> <code>net.down.now</code> <code>net.up.now</code> <code>net.down.total</code> <code>net.up.total</code> <code>net.name</code> <code>net.kind</code> <code>net.ip</code> <code>net.external</code> <code>ping</code></td></tr>
+<tr><td>Drives</td><td><code>io</code> <code>disk.read</code> <code>disk.write</code> <code>disk.busy</code> <code>drive.C</code> <code>drive.C.free</code> <code>drive.C.used</code> <code>drive.C.total</code> <code>drive.C.busy</code> <code>drive.C.read</code> <code>drive.C.write</code></td></tr>
+<tr><td>Programs</td><td><code>top.cpu.1.name</code> <code>top.cpu.1.percent</code> <code>top.ram.1.size</code>; also with <code>gpu</code>, <code>io</code> and <code>vram</code>, and with other places than 1</td></tr>
+<tr><td>Time</td><td><code>time</code> <code>date</code> <code>weekday</code> <code>uptime</code> <code>hour</code> <code>minute</code> <code>second</code></td></tr>
+</table>
+<h2>The file behind a design</h2>
+<p>You never have to edit it by hand, but you can. Colours are <code>#RRGGBB</code>, or <code>#RRGGBBAA</code> with opacity.</p>
+<pre>{
+  "format": "DeskMeter design 1",
+  "canvas": { "name": "Tiny", "w": 200, "h": 60, "color": "#10141C" },
+  "items": [
+    { "type": "text", "x": 12, "y": 6, "w": 176, "h": 28, "text": "CPU {cpu} %" },
+    { "type": "bar", "x": 12, "y": 38, "w": 176, "h": 10, "value": "cpu" }
+  ]
+}</pre>
+
+<h1 id="help">8 &nbsp;When something is wrong</h1>
+<table>
+<tr><th style="width:58mm">What you see</th><th>What to do</th></tr>
+<tr><td><b>n/a</b> instead of a value</td><td>No source gave this value. Open the sensor check. For the CPU temperature, see chapter 4.</td></tr>
+<tr><td>The panels are gone</td><td>They may be behind your windows: click the icon beside the clock &gt; <b>Layer</b>. Or they are switched off under <b>Show or hide</b>.</td></tr>
+<tr><td>The panels cannot be moved</td><td>They are locked. Menu &gt; <b>Unlock to move the panels</b>.</td></tr>
+<tr><td>Nothing happens at the start</td><td>DeskMeter is probably running already; it only runs once. Look for its icon beside the clock.</td></tr>
+<tr><td>Ping shows <b>(router)</b></td><td>The server answers neither a ping nor TCP, or a firewall blocks it. Try the address with its port.</td></tr>
+<tr><td>A network drive is missing</td><td>That is on purpose: one that does not answer would block the program.</td></tr>
+<tr><td><b>Show on desktop</b> does nothing</td><td>The design may be behind your windows. If the designer says that DeskMeter does not answer, DeskMeter is running from another folder: exit it there, then try again.</td></tr>
+<tr><td>A design has no pictures</td><td>Its pictures belong in <code>Skins\images</code>.</td></tr>
+<tr><td>You want to start afresh</td><td>Choose <b>Exit</b>, then delete <code>DeskMeter.ini</code> beside the program. This also deletes your positions and the total traffic.</td></tr>
+</table>
+<h2>Report a problem</h2>
+<p>Write to <a href="https://github.com/sZebuddi/DeskMeter/issues">github.com/sZebuddi/DeskMeter/issues</a>. It helps to know your Windows version, your processor and graphics card, what you clicked just before, and the text of the sensor check.</p>
+
+<h1 id="about">9 &nbsp;Limits, credits, licence</h1>
+<h2>Limits</h2>
+<ul>
+<li>Windows x64.</li>
+<li>At most 64 processor threads. With several graphics cards, the one with most memory is shown.</li>
+<li>At most 40 designs with up to 500 items each.</li>
+</ul>
+<h2>What has been tested</h2>
+<p>DeskMeter has run on two PCs so far: a Ryzen 9 5950X with a GeForce GTX 1080 Ti (Windows 10) and a virtual machine (Windows 11). The designs and the designer have only been tested in the virtual machine. Intel processors and AMD or Intel graphics are untested. Reports are welcome.</p>
+<h2>Credits</h2>
+<ul>
+<li>The look of the classic panels is the work of <b>SilverAzide</b>: they are modelled on <a href="https://github.com/SilverAzide/Gadgets">Gadgets</a> for Rainmeter. DeskMeter contains no files, code or images from it. If you use Rainmeter, get the original.</li>
+<li>SilverAzide names the All CPU Meter by <b>james31231</b> and the Windows Sidebar gadgets of <b>AddGadgets.com</b> as the origin of these meters.</li>
+<li><b>Michael Okuda</b> created the Star Trek displays that the design LCARS follows. It is a fan design.</li>
+<li><a href="https://github.com/deepbluemind74/AsmUI">AsmUI</a> by <b>deepbluemind74</b> draws the panels, the designs and the designer. DeskMeter uses a changed version.</li>
+<li><a href="https://github.com/namazso/PawnIO.Modules">PawnIO</a> by <b>namazso</b> makes the CPU temperature possible.</li>
+</ul>
+<p>DeskMeter is not made or endorsed by SilverAzide or the owners of Star Trek.</p>
+<h2>Licence</h2>
+<p>DeskMeter is free and open source under the MIT licence. AsmUI is also under the MIT licence; <code>AMDFamily17.bin</code> is under the LGPL 2.1 or later. The licence texts are in the folder.</p>
+<p><a href="https://github.com/sZebuddi/DeskMeter">github.com/sZebuddi/DeskMeter</a></p>
+</body></html>
