@@ -10,12 +10,16 @@ Rainmeter suite that one of us has used for years.** If you use Rainmeter, get t
 
 *The classic panels. All pictures show invented values.*
 
-Nine classic panels: top programs by CPU, GPU, IO, RAM and VRAM, plus GPU, CPU, network and drives. Six designs that replace or join them:
-Night Drive, Orbit, Poster, Reactor, Sunset Grid, and **Zeb Classic**, the classic panels as one design that can be changed. And **DeskMeterDesigner.exe**, to change them or draw your own.
+Nine classic panels: top programs by CPU, GPU, IO, RAM and VRAM, plus GPU, CPU, network and drives. Seven designs that replace or join them:
+LCARS, Night Drive, Orbit, Poster, Reactor, Sunset Grid, and **Zeb Classic**, the classic panels as one design that can be changed. And **DeskMeterDesigner.exe**, to change them or draw your own.
 
 ![Zeb Classic](Pictures/Zeb-Classic.png)
 
 ![The designs](Pictures/Designs.png)
+
+![LCARS](Pictures/LCARS.png)
+
+*LCARS is newer than the ZIP of v1.1. To add it, put [LCARS.json](Skins/LCARS.json) into the folder `Skins` beside `DeskMeter.exe`.*
 
 - **Move**: right button > **Unlock to move the panels**. All panels come to the front with a yellow frame; drag them with the left button, they
   snap to the screen edges and to the panels beside them. Hold Ctrl to move them without snapping. A panel that is mostly hidden by another one moves to a free place. Then **Lock the panels**.
@@ -105,6 +109,7 @@ please add the text of **Menu > Sensor check**. The programs are not signed, so 
   licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). DeskMeter was written from pictures of the panels: it contains no files, code or images from Gadgets.
   DeskMeter is not made or endorsed by SilverAzide.
 - SilverAzide names the [All CPU Meter](https://forum.rainmeter.net/viewtopic.php?f=27&t=18381) by james31231 and the Windows Sidebar gadgets of AddGadgets.com as the origin of these meters.
+- The design LCARS follows the computer displays that Michael Okuda created for Star Trek. It is a fan design with our own drawing and no files from elsewhere, and is not made or endorsed by the owners of Star Trek.
 
 ## Licence
 
