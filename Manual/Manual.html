@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>DeskMeter 1.2 Manual</title><meta name="author" content="ZebnClaude">
+<html lang="en"><head><meta charset="utf-8"><title>DeskMeter 1.3 Manual</title><meta name="author" content="ZebnClaude">
 <style>
-@page { size: A4; margin: 18mm 18mm 20mm; @bottom-left { content: "DeskMeter 1.2 Manual"; font: 8.5pt "Segoe UI"; color: #777; } @bottom-right { content: counter(page); font: 8.5pt "Segoe UI"; color: #777; } }
+@page { size: A4; margin: 18mm 18mm 20mm; @bottom-left { content: "DeskMeter 1.3 Manual"; font: 8.5pt "Segoe UI"; color: #777; } @bottom-right { content: counter(page); font: 8.5pt "Segoe UI"; color: #777; } }
 @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font: 10.5pt/1.5 "Segoe UI", sans-serif; color: #1d2228; margin: 0; }
@@ -29,7 +29,7 @@ figcaption { font-size: 9pt; color: #606a74; margin-top: 1.2mm; }
 .toc li { padding: 1.8mm 0; border-bottom: .2mm solid #dde2e7; display: flex; justify-content: space-between; }
 a { color: #0b62b8; text-decoration: none; }
 </style></head><body>
-<section class="cover"><h1>DeskMeter</h1><p>Manual for version 1.2</p><img src="../Pictures/LCARS.png" alt="The design LCARS"><p class="by">Desktop meters for Windows x64, with a designer to make your own.<br>ZebnClaude, December 2026</p></section>
+<section class="cover"><h1>DeskMeter</h1><p>Manual for version 1.3</p><img src="../Pictures/LCARS.png" alt="The design LCARS"><p class="by">Desktop meters for Windows x64, with a designer to make your own.<br>ZebnClaude, December 2026</p></section>
 
 <h1 style="break-before:auto">Contents</h1>
 <ul class="toc">
@@ -47,7 +47,7 @@ a { color: #0b62b8; text-decoration: none; }
 
 <h1 id="start">1 &nbsp;First start</h1>
 <ol>
-<li>Download <b>DeskMeter-v1.2.zip</b> from <a href="https://github.com/sZebuddi/DeskMeter/releases">github.com/sZebuddi/DeskMeter/releases</a>.</li>
+<li>Download <b>DeskMeter-v1.3.zip</b> from <a href="https://github.com/sZebuddi/DeskMeter/releases">github.com/sZebuddi/DeskMeter/releases</a>.</li>
 <li>Unpack the <b>whole folder</b> to a local drive. DeskMeter saves its settings beside the program, so pick a folder you may write to, not <i>Program Files</i>.</li>
 <li>Start <b>DeskMeter.exe</b>. The panels appear on the desktop, and an icon appears beside the clock.</li>
 <li>Click a panel with the <b>right mouse button</b> to open the menu. Everything is in there.</li>
@@ -61,9 +61,9 @@ a { color: #0b62b8; text-decoration: none; }
 </ol>
 <p>A panel that ends up mostly hidden behind another one moves to a free place. <b>Back to the standard positions</b> in the menu puts everything back.</p>
 <h2>Start it with Windows</h2>
-<p>Press <b>Windows+R</b>, type <code>shell:startup</code> and press Enter. Put a shortcut to DeskMeter.exe into the folder that opens. Started this way, DeskMeter has no administrator rights; chapter 4 explains what that means for the CPU temperature.</p>
+<p>Menu &gt; <b>Start with Windows</b>. If you move the folder, choose it again.</p>
 <h2>Remove it</h2>
-<p>Choose <b>Exit</b> in the menu, delete the shortcut if you made one, and delete the folder.</p>
+<p>Switch off <b>Start with Windows</b>, remove the temperature reader under <b>CPU temperature</b> if you set it up, choose <b>Exit</b>, and delete the folder.</p>
 
 <h1 id="panels">2 &nbsp;The nine classic panels</h1>
 <figure><img src="../Pictures/Classic-Panels.png" style="width:128mm;margin:auto" alt="The nine classic panels"></figure>
@@ -97,7 +97,8 @@ a { color: #0b62b8; text-decoration: none; }
 <tr><td>Ping address …</td><td>Chooses the server for the ping</td></tr>
 <tr><td>Set current / total traffic to zero</td><td>Starts counting again</td></tr>
 <tr><td>Sensor check …</td><td>Shows which source answers on your PC</td></tr>
-<tr><td>Restart as administrator</td><td>Needed to read the CPU temperature through PawnIO</td></tr>
+<tr><td>CPU temperature</td><td>Chooses where it comes from, see chapter 4</td></tr>
+<tr><td>Start with Windows</td><td>Switches it on and off</td></tr>
 <tr><td>Exit</td><td>Closes DeskMeter</td></tr>
 </table>
 <h2>Ping, also for games</h2>
@@ -109,24 +110,21 @@ a { color: #0b62b8; text-decoration: none; }
 </ul>
 
 <h1 id="temp">4 &nbsp;Temperatures and sensors</h1>
-<p>Most values need nothing extra. Only the <b>CPU temperature</b> does, because Windows lets only a driver read it.</p>
+<p>DeskMeter needs no administrator rights. Most values come from Windows, those of an NVIDIA card from its driver. Only the <b>CPU temperature</b> needs help, because Windows lets only a driver read it.</p>
+<p>Choose the source under Menu &gt; <b>CPU temperature</b>. <b>Automatic</b> takes the first that answers.</p>
 <table>
-<tr><th>Value</th><th>Source</th><th style="width:36mm">Administrator?</th></tr>
-<tr><td>Programs, CPU load, memory, network, drives</td><td>Windows</td><td>no</td></tr>
-<tr><td>GPU load and graphics memory</td><td>Windows, like the Task Manager</td><td>no</td></tr>
-<tr><td>GPU temperature, clock, fan</td><td>NVIDIA driver; for other cards, Windows</td><td>no</td></tr>
-<tr><td>CPU clock</td><td>PawnIO, otherwise Windows</td><td>with PawnIO: yes</td></tr>
-<tr><td>CPU temperature</td><td>PawnIO, otherwise HWiNFO64</td><td>with PawnIO: yes</td></tr>
+<tr><th>Source</th><th>For</th><th>What you need</th></tr>
+<tr><td>Temperature reader</td><td>AMD Ryzen</td><td>PawnIO; Windows asks once</td></tr>
+<tr><td>HWiNFO</td><td>AMD and Intel</td><td>HWiNFO64 running, with <b>Shared Memory Support</b></td></tr>
+<tr><td>AMD Software</td><td>AMD Ryzen</td><td>Adrenalin with its monitoring. Not documented by AMD, not tested yet</td></tr>
 </table>
-<h2>AMD Ryzen: PawnIO</h2>
+<h2>Set up the temperature reader</h2>
 <ol>
 <li>Install PawnIO from <a href="https://pawnio.eu">pawnio.eu</a>. It is a signed, open-source driver.</li>
-<li>Leave <code>AMDFamily17.bin</code> beside DeskMeter.exe. Despite its name, it is also right for newer Ryzen processors.</li>
-<li>Start DeskMeter from a local drive, not from a network drive.</li>
-<li>Menu &gt; <b>Restart as administrator</b>.</li>
+<li>Menu &gt; <b>CPU temperature</b> &gt; <b>Temperature reader with PawnIO</b>.</li>
+<li>Say yes when Windows asks about <code>DeskMeterSensor.exe</code>.</li>
 </ol>
-<h2>Intel, or without administrator rights: HWiNFO</h2>
-<p>Run HWiNFO64 with <b>Shared Memory Support</b> switched on in its settings. DeskMeter finds it by itself.</p>
+<p>This copies a small program into <code>Program Files</code>, and it starts with Windows from then on. It also measures the clock. It only reads, only while DeskMeter is running, and it takes no commands. The same menu removes it.</p>
 <h2>Sensor check</h2>
 <p>Menu &gt; <b>Sensor check</b> shows which source answers, and saves the text as <code>SensorCheck.txt</code> beside the program. Please add this text when you report a problem, and read it through first, because it describes your PC.</p>
 <div class="note">DeskMeter only reads the sensors. It never writes to the hardware.</div>
@@ -232,6 +230,7 @@ a { color: #0b62b8; text-decoration: none; }
 <li>SilverAzide names the All CPU Meter by <b>james31231</b> and the Windows Sidebar gadgets of <b>AddGadgets.com</b> as the origin of these meters.</li>
 <li><b>Michael Okuda</b> created the Star Trek displays that the design LCARS follows. It is a fan design.</li>
 <li><a href="https://github.com/deepbluemind74/AsmUI">AsmUI</a> by <b>deepbluemind74</b> draws the panels, the designs and the designer. DeskMeter uses a changed version.</li>
+<li><b>Brayan Ortega</b> found out where AMD Software keeps the temperature, for <a href="https://github.com/BrayanOrteg/aegis">aegis</a>.</li>
 <li><a href="https://github.com/namazso/PawnIO.Modules">PawnIO</a> by <b>namazso</b> makes the CPU temperature possible.</li>
 </ul>
 <p>DeskMeter is not made or endorsed by SilverAzide or the owners of Star Trek.</p>

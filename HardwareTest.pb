@@ -15,6 +15,6 @@ PrintN("RAM " + StrD(HW::v\ramUsed / 1073741824, 2) + " / " + StrD(HW::v\ramTota
 PrintN("Net " + HW::v\netKind$ + " | " + HW::v\netName$ + " | ip " + Str(Bool(HW::v\netIp$ <> "")) + " | down " + StrD(HW::v\netDown, 0) + " up " + StrD(HW::v\netUp, 0) + " session " + Str(HW::v\netSessionDown) + " | ping " + StrF(HW::v\ping, 1))
 ForEach HW::drive() : PrintN("Drive " + HW::drive()\letter$ + " " + HW::drive()\label$ + " total " + StrD(HW::drive()\total / 1073741824, 2) + " free " + StrD(HW::drive()\free / 1073741824, 2) + " busy " + StrF(HW::drive()\busy, 1) + " r " + StrD(HW::drive()\read, 0) + " w " + StrD(HW::drive()\write, 0)) : Next
 For i = 0 To HW::v\cores - 1 : Print(StrF(HW::core(i), 0) + " ") : Next : PrintN("")
-PrintN("Ryzen 45.5 = " + StrF(HW::RyzenTemperature(364 << 21, "Ryzen 9 5950X"), 2) + ", range flag 60.125 = " + StrF(HW::RyzenTemperature((873 << 21) | $80000, "Ryzen 9 5950X"), 3))
+PrintN("Ryzen 45.5 = " + StrF(SENSE::RyzenTemperature(364 << 21, "Ryzen 9 5950X"), 2) + ", range flag 60.125 = " + StrF(SENSE::RyzenTemperature((873 << 21) | $80000, "Ryzen 9 5950X"), 3))
 HW::Unlock()
 HW::Stop()

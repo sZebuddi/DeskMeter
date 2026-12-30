@@ -13,6 +13,7 @@ CompilerEndIf
 XIncludeFile "AsmUI/AsmUI.pbi"
 XIncludeFile "Hardware.pbi"
 XIncludeFile "Skin.pbi"
+XIncludeFile "Autostart.pbi"
 UseModule TXT
 UsePNGImageEncoder()
 
@@ -48,11 +49,13 @@ Enumeration 1 ; menu
   #M_Arrange
   #M_Check
   #M_Ping
-  #M_Admin
   #M_Exit
   #M_Designer
   #M_Folder
   #M_Only = 100 ; show nothing but the classic panels, or the design behind it
+  #M_Start = 160
+  #M_Temp = 170 ; one per source of the processor temperature
+  #M_TempRemove = 180
 EndEnumeration
 Enumeration ; layer
   #Layer_Desktop
@@ -658,7 +661,8 @@ Procedure LoadSetup()
   zoom = ReadPreferenceInteger("Zoom", 100) : opacity = ReadPreferenceInteger("Opacity", 90) : layer = ReadPreferenceInteger("Layer", #Layer_Desktop)
   If zoom < 50 Or zoom > 300 : zoom = 100 : EndIf
   If opacity < 30 Or opacity > 100 : opacity = 90 : EndIf
-  hideIp = ReadPreferenceInteger("HideIP", 1)
+  hideIp = ReadPreferenceInteger("HideIP", 1) : HW::tempSource = ReadPreferenceInteger("TempSource", HW::#Temp_Automatic)
+  If HW::tempSource < 0 Or HW::tempSource > HW::#Temp_Amd : HW::tempSource = HW::#Temp_Automatic : EndIf
   HW::pingHost$ = ReadPreferenceString("PingHost", HW::#PingDefault$)
   If HW::pingHost$ = "1.1.1.1" : HW::pingHost$ = HW::#PingDefault$ : EndIf ; the default of the first version
   HW::v\netTotalDown = ReadPreferenceQuad("TotalDown", 0) : HW::v\netTotalUp = ReadPreferenceQuad("TotalUp", 0)
@@ -677,7 +681,7 @@ Procedure SaveSetup()
   If CreatePreferences(setupFile$) = 0 : ProcedureReturn #False : EndIf
   PreferenceGroup("General")
   WritePreferenceInteger("Zoom", zoom) : WritePreferenceInteger("Opacity", opacity) : WritePreferenceInteger("Layer", layer)
-  WritePreferenceInteger("HideIP", hideIp)
+  WritePreferenceInteger("HideIP", hideIp) : WritePreferenceInteger("TempSource", HW::tempSource)
   HW::Lock()
   WritePreferenceString("PingHost", HW::pingHost$) : WritePreferenceQuad("TotalDown", HW::v\netTotalDown) : WritePreferenceQuad("TotalUp", HW::v\netTotalUp)
   HW::Unlock()
@@ -687,6 +691,44 @@ Procedure SaveSetup()
     If panel(i)\placed : WritePreferenceInteger("X", panel(i)\x) : WritePreferenceInteger("Y", panel(i)\y) : EndIf
   Next
   ClosePreferences()
+  ProcedureReturn #True
+EndProcedure
+
+; --- Temperature reader ---
+
+Procedure RunReader(parameter$) ; Windows asks, then the reader sets itself up or removes itself. #False: it did not work, the user knows why
+  Protected from$ = GetPathPart(ProgramFilename()), temp$, name$, i, info.SHELLEXECUTEINFO, verb$ = "runas", file$, code.l = -1
+  If GetDriveType_(Left(from$, 3)) = #DRIVE_REMOTE Or Left(from$, 2) = "\\" ; programs with administrator rights often do not see network drives
+    temp$ = GetTemporaryDirectory() + "DeskMeter setup\" : CreateDirectory(temp$)
+    For i = 1 To 3 : name$ = StringField("DeskMeterSensor.exe|AMDFamily17.bin|AMDFamily17-LICENSE.txt", i, "|") : CopyFile(from$ + name$, temp$ + name$) : Next
+    from$ = temp$
+  EndIf
+  file$ = from$ + "DeskMeterSensor.exe"
+  If FileSize(file$) <= 0 : MessageRequester(#Name, "DeskMeterSensor.exe is missing beside the program.", #PB_MessageRequester_Warning) : ProcedureReturn #False : EndIf
+  info\cbSize = SizeOf(SHELLEXECUTEINFO) : info\fMask = $40 : info\lpVerb = @verb$ : info\lpFile = @file$ : info\lpParameters = @parameter$ : info\nShow = #SW_SHOWNORMAL
+  If ShellExecuteEx_(@info) = 0 Or info\hProcess = 0 : MessageRequester(#Name, "Nothing was changed: Windows did not start the setup.", #PB_MessageRequester_Info) : ProcedureReturn #False : EndIf
+  If WaitForSingleObject_(info\hProcess, 90000) = 0 : GetExitCodeProcess_(info\hProcess, @code) : EndIf
+  CloseHandle_(info\hProcess)
+  If temp$ : For i = 1 To 3 : DeleteFile(temp$ + StringField("DeskMeterSensor.exe|AMDFamily17.bin|AMDFamily17-LICENSE.txt", i, "|")) : Next : RemoveDirectory_(temp$) : EndIf
+  If code = 0 : ProcedureReturn #True : EndIf
+  name$ = "error " + Str(code)
+  If code >= 1 And code <= 5 : name$ = StringField("it has no administrator rights|the folder in Program Files cannot be made|its files cannot be copied or deleted|the Windows Task Scheduler refuses the task|the Windows Task Scheduler does not start it", code, "|") : EndIf
+  MessageRequester(#Name, "The temperature reader reports: " + name$ + ".", #PB_MessageRequester_Warning)
+  ProcedureReturn #False
+EndProcedure
+
+Procedure SetupReader() ; #True: it runs
+  Protected text$, i, before = HW::tempSource
+  If HW::IsRyzen() = 0 : MessageRequester(#Name, "The temperature reader is only made for AMD Ryzen so far. HWiNFO can deliver the temperature of other processors.", #PB_MessageRequester_Info) : ProcedureReturn #False : EndIf
+  If SENSE::PawnInstalled() = 0 : MessageRequester(#Name, "The temperature reader needs PawnIO, a signed open-source driver. Please install it from pawnio.eu first, then choose this again.", #PB_MessageRequester_Info) : ProcedureReturn #False : EndIf
+  text$ = "Set up the temperature reader?" + #LF$ + #LF$ + "Windows only lets administrators read this sensor. So a small program is copied into Program Files and starts with Windows. It only reads the temperature and the clock, and it takes no commands. DeskMeter itself needs no special rights." + #LF$ + #LF$
+  text$ + "Windows asks once now, for DeskMeterSensor.exe. You can remove it at any time with this menu."
+  If MessageRequester(#Name, text$, #PB_MessageRequester_YesNo | #PB_MessageRequester_Info) <> #PB_MessageRequester_Yes : ProcedureReturn #False : EndIf
+  If RunReader("/install") = 0 : ProcedureReturn #False : EndIf
+  HW::tempSource = HW::#Temp_Reader
+  For i = 1 To 80 : If HW::readerState > SENSE::#Starting : Break : EndIf : Delay(100) : Next
+  If HW::readerState < 0 : HW::tempSource = before : MessageRequester(#Name, "The temperature reader is set up, but does not answer yet. The sensor check shows more.", #PB_MessageRequester_Warning) : ProcedureReturn #False : EndIf
+  If HW::readerState > SENSE::#Works : MessageRequester(#Name, "The temperature reader " + SENSE::StateText(HW::readerState) + ".", #PB_MessageRequester_Info) : EndIf
   ProcedureReturn #True
 EndProcedure
 
@@ -730,7 +772,13 @@ Procedure ShowMenu(window)
     MenuItem(#M_ResetSession, "Set current traffic to zero") : MenuItem(#M_ResetTotal, "Set total traffic to zero")
     MenuBar()
     MenuItem(#M_Check, "Sensor check …")
-    If HW::IsAdmin() = 0 : MenuItem(#M_Admin, "Restart as administrator (for the CPU temperature)") : EndIf
+    OpenSubMenu("CPU temperature")
+      MenuItem(#M_Temp + HW::#Temp_Automatic, "Automatic (the first that answers)") : MenuItem(#M_Temp + HW::#Temp_Reader, "Temperature reader with PawnIO (AMD Ryzen)" + Mid(" …", 1, 2 * Bool(HW::readerState < 0)))
+      MenuItem(#M_Temp + HW::#Temp_Hwinfo, "HWiNFO") : MenuItem(#M_Temp + HW::#Temp_Amd, "AMD Software (Adrenalin)")
+      SetMenuItemState(0, #M_Temp + HW::tempSource, #True)
+      If FileSize(SENSE::Folder() + "DeskMeterSensor.exe") >= 0 : MenuBar() : MenuItem(#M_TempRemove, "Remove the temperature reader …") : EndIf
+    CloseSubMenu()
+    MenuItem(#M_Start, "Start with Windows") : SetMenuItemState(0, #M_Start, START::IsOn())
     MenuBar() : MenuItem(#M_Exit, "Exit")
     SetForegroundWindow_(WindowID(window)) ; otherwise a click elsewhere would not close the menu
     DisplayPopupMenu(0, WindowID(window))
@@ -862,14 +910,34 @@ Procedure TestSkins()
 EndProcedure
 
 Procedure Test(file$)
-  Protected i, sum.f, last.d
+  Protected i, sum.f, last.d, memory, *shared.SENSE::SHARED, copy.SENSE::SHARED, *amd = AllocateMemory(480)
+  START::name$ = "DeskMeter self-test" ; never the real entry
+  START::Change(ProgramFilename()) : Expect("starts with Windows", Str(START::IsOn()), "1")
+  START::Change("C:\Other\DeskMeter.exe") : Expect("another copy starts", Str(START::IsOn()), "0")
+  START::Change("") : Expect("does not start", Str(START::IsOn()), "0")
+  ; the shared memory of the temperature reader, played by the test
+  HW::pause = #True : Delay(1500) : SENSE::Close() : SENSE::mapName$ = "Local\DeskMeter_SelfTest"
+  Expect("no reader", Str(SENSE::Look(@copy)), "0")
+  memory = CreateFileMapping_(#INVALID_HANDLE_VALUE, 0, #PAGE_READWRITE, 0, SizeOf(SENSE::SHARED), SENSE::mapName$)
+  *shared = MapViewOfFile_(memory, #FILE_MAP_WRITE, 0, 0, SizeOf(SENSE::SHARED))
+  *shared\magic = SENSE::#Magic : *shared\size = SizeOf(SENSE::SHARED) : *shared\time = SENSE::Uptime() : *shared\temp = 45.5
+  Expect("reader", Str(SENSE::Look(@copy)) + StrF(copy\temp, 1), "145.5")
+  *shared\counter = 1 : Expect("reader is writing", Str(SENSE::Look(@copy)), "0")
+  *shared\counter = 2 : *shared\time - 6000 : Expect("reader has ended", Str(SENSE::Look(@copy)), "0")
+  *shared\time + 6000 : *shared\magic = 1 : Expect("something else", Str(SENSE::Look(@copy)), "0")
+  SENSE::Close() : UnmapViewOfFile_(*shared) : CloseHandle_(memory) : SENSE::mapName$ = "Global\DeskMeter_Sensor" : HW::pause = #False
+  ; the figures AMD Software shares: clock, voltage, temperature
+  PokeD(*amd + 456, 2432.7) : PokeD(*amd + 464, 1.199) : PokeD(*amd + 472, 58.5) : Expect("AMD", StrF(SENSE::AmdValue(*amd, 1000), 1), "58.5")
+  Expect("AMD still fresh", StrF(SENSE::AmdValue(*amd, 20000), 1), "58.5") : Expect("AMD has ended", StrF(SENSE::AmdValue(*amd, 21000), 1), "-1.0")
+  PokeD(*amd + 472, 395) : Expect("AMD too hot", StrF(SENSE::AmdValue(*amd, 22000), 1), "-1.0")
+  PokeD(*amd + 472, 58) : PokeD(*amd + 464, 2432) : Expect("AMD other layout", StrF(SENSE::AmdValue(*amd, 23000), 1), "-1.0") : FreeMemory(*amd)
   Expect("GB", Bytes(23.37 * 1073741824), "23.37 GB") : Expect("0", Bytes(0), "0.000 kB") : Expect("TB", Bytes(3.147 * 1099511627776), "3.147 TB") : Expect("MB", Bytes(880.35 * 1048576), "880.4 MB")
   Expect("short", Short(480.2 * 1024), "480.2 kB") : Expect("bits", Bits(125000), "1.0 Mbit/s") : Expect("no bits", Bits(0), "0.0 kbit/s")
   Expect("AMD name", HW::ShortName("AMD Ryzen 9 5950X 16-Core Processor            "), "Ryzen 9 5950X")
   Expect("Intel name", HW::ShortName("Intel(R) Core(TM) i7-12700K CPU @ 3.60GHz"), "Core i7-12700K") : Expect("GPU name", HW::ShortName("NVIDIA GeForce RTX 3080"), "GeForce RTX 3080")
-  Expect("Ryzen", StrF(HW::RyzenTemperature(364 << 21, "Ryzen 9 5950X"), 3), "45.500") : Expect("Ryzen range", StrF(HW::RyzenTemperature((873 << 21) | $80000, "Ryzen 9 5950X"), 3), "60.125")
-  Expect("chiplet", StrF(HW::ChipletTemperature($A78), 3), "30.000") : Expect("no chiplet", StrF(HW::ChipletTemperature(0), 0), "-1")
-  Expect("Ryzen highest bit", StrF(HW::RyzenTemperature((1200 << 21) | $30000, "Ryzen 9 5950X"), 3), "101.000") : Expect("2700X", StrF(HW::RyzenTemperature(480 << 21, "AMD Ryzen 7 2700X"), 3), "50.000")
+  Expect("Ryzen", StrF(SENSE::RyzenTemperature(364 << 21, "Ryzen 9 5950X"), 3), "45.500") : Expect("Ryzen range", StrF(SENSE::RyzenTemperature((873 << 21) | $80000, "Ryzen 9 5950X"), 3), "60.125")
+  Expect("chiplet", StrF(SENSE::ChipletTemperature($A78), 3), "30.000") : Expect("no chiplet", StrF(SENSE::ChipletTemperature(0), 0), "-1")
+  Expect("Ryzen highest bit", StrF(SENSE::RyzenTemperature((1200 << 21) | $30000, "Ryzen 9 5950X"), 3), "101.000") : Expect("2700X", StrF(SENSE::RyzenTemperature(480 << 21, "AMD Ryzen 7 2700X"), 3), "50.000")
   TestLayout() : TestPing() : TestSkins()
   Wait(4000)
   HW::Lock()
@@ -889,14 +957,8 @@ If mode$ = "/check"
   HW::Start(@Values()) : Delay(7000) : SaveText(target$, HW::Report()) : HW::Stop() : End
 EndIf
 If mode$ <> "/shot" And mode$ <> "/test"
-  For i = 1 To 30 ; after "Restart as administrator" the old one needs a moment to end
-    handleSingle = CreateMutex_(0, #True, "DeskMeter_ZebnClaude")
-    If handleSingle And GetLastError_() <> #ERROR_ALREADY_EXISTS : Break : EndIf
-    If handleSingle : CloseHandle_(handleSingle) : handleSingle = 0 : EndIf
-    If mode$ <> "/wait" : End : EndIf
-    Delay(200)
-  Next
-  If handleSingle = 0 : End : EndIf
+  handleSingle = CreateMutex_(0, #True, "DeskMeter_ZebnClaude")
+  If handleSingle = 0 Or GetLastError_() = #ERROR_ALREADY_EXISTS : End : EndIf
 EndIf
 If AUI::Init() = 0 : MessageRequester(#Name, "AsmUI does not start, error " + Str(AUI::LastError())) : End 1 : EndIf
 AUI::ThemeSet(AUI::#Theme_Dark) : AUI::ThemeSetColor(AUI::#Theme_Dark, AUI::#Palette_Background, 0)
@@ -966,9 +1028,11 @@ Repeat
         Case #M_Check
           text$ = HW::Report() : SaveText(GetPathPart(ProgramFilename()) + "SensorCheck.txt", text$)
           MessageRequester(#Name + " - sensor check", text$ + #CRLF$ + "Also saved as SensorCheck.txt beside the program.", #PB_MessageRequester_Info)
-        Case #M_Admin
-          SaveSetup()
-          If ShellExecute_(0, "runas", ProgramFilename(), "/wait", GetPathPart(ProgramFilename()), #SW_SHOWNORMAL) > 32 : Break : EndIf
+        Case #M_Temp + HW::#Temp_Reader : If HW::readerState >= 0 Or SetupReader() : HW::tempSource = HW::#Temp_Reader : EndIf
+        Case #M_Temp To #M_Temp + HW::#Temp_Amd : HW::tempSource = i - #M_Temp
+        Case #M_TempRemove : If RunReader("/remove") And HW::tempSource = HW::#Temp_Reader : HW::tempSource = HW::#Temp_Automatic : EndIf
+        Case #M_Start
+          If START::IsOn() : START::Change("") : ElseIf START::Change(ProgramFilename()) = 0 : MessageRequester(#Name, "Windows did not save the setting.", #PB_MessageRequester_Warning) : EndIf
         Case #M_Exit : Break
       EndSelect
       SaveSetup() : Redraw()

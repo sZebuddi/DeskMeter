@@ -3,11 +3,12 @@
 ;   Processes, processor, memory   NtQuerySystemInformation
 ;   Graphics load and memory       performance counters of Windows (PDH), the same source as the Task Manager
 ;   Graphics temperature, clock    NVIDIA: nvml.dll of the driver. Others: D3DKMTQueryAdapterInfo, like the Task Manager
-;   Processor temperature          PawnIO, a signed driver (needs administrator rights), or HWiNFO if it is running
+;   Processor temperature          DeskMeterSensor.exe (with PawnIO), HWiNFO or AMD Software, whichever the user has
 ;   Network, drives                iphlpapi and PDH
 ;
 ; One thread reads everything once a second. Lock() before reading the variables below, Unlock() afterwards.
 XIncludeFile "Net_Tools.pbi"
+XIncludeFile "Sensor.pbi"
 
 DeclareModule HW
   #Points = 100 ; length of the curves
@@ -104,13 +105,19 @@ DeclareModule HW
   Declare Stop()
   Declare KeepValues() ; remembers v while something else is shown, for the designer
   Declare RestoreValues() ; ... and brings it back, empty if nothing was kept
+  Enumeration ; where the processor temperature comes from
+    #Temp_Automatic ; the first that answers, in this order
+    #Temp_Reader
+    #Temp_Hwinfo
+    #Temp_Amd
+  EndEnumeration
+  Global tempSource ; what the user chose
+  Global readerState = -1 ; SENSE::#Works ..., -1 = the reader does not run, -2 = it is not asked
   Declare Lock()
   Declare Unlock()
   Declare AskExternalIp() ; asks api.ipify.org, only when the user wants it
-  Declare IsAdmin()
+  Declare IsRyzen()
   Declare.s Report() ; which value comes from where
-  Declare.f RyzenTemperature(raw.l, name$) ; public only for the test
-  Declare.f ChipletTemperature(raw.l) ; public only for the test
   Declare.s ShortName(name$)
   Declare.s HostOf(address$) ; "my.server.com:27015" -> "my.server.com"
   Declare PortOf(address$) ; -> 27015, without a port 443
@@ -215,10 +222,10 @@ Module HW
   Global Query_.NtQuery, POpen.PdhOpen, PAdd.PdhAdd, PCollect.PdhCollect, PArray.PdhArray, PValue.PdhValue
   Global KEnum.Kmt, KQuery.Kmt, BestIf.BestInterface, IfRow.IfEntry, IpTable.AddrTable
   Global kmtAdapter.l, luid$, device, nvTemp.Nvml3, nvClock.Nvml3, nvMemory.Nvml2, nvFan.Nvml2
-  Global baseClock.f, family, adapters$, gpuDone, memoryKind$ = "Dedicated", vendor$, pawn = -1, pciMutex, pawnState$
+  Global baseClock.f, family, adapters$, gpuDone, memoryKind$ = "Dedicated", vendor$, reader.SENSE::SHARED
   Global *buffer, bufferSize = 1 << 20
   Global NewMap before.BEFORE(), NewMap program.PROGRAM(), NewMap nameOf.s(), NewMap rate.DISKRATE()
-  Global ticksStart.q, ticksTime.d, clockMissing, windowsClock.f, Dim mperfBefore.q(#MaxCores), Dim aperfBefore.q(#MaxCores), Dim timeBefore.d(#MaxCores)
+  Global ticksStart.q, ticksTime.d, windowsClock.f
   Global Dim idleBefore.q(#MaxCores), Dim allBefore.q(#MaxCores)
 
   Procedure Lock() : LockMutex(mutex) : EndProcedure
@@ -248,14 +255,7 @@ Module HW
     ProcedureReturn Trim(result$)
   EndProcedure
 
-  Procedure IsAdmin()
-    Protected token, elevated.l, size.l
-    If OpenProcessToken_(GetCurrentProcess_(), #TOKEN_QUERY, @token)
-      GetTokenInformation_(token, 20, @elevated, 4, @size) ; 20 = TokenElevation
-      CloseHandle_(token)
-    EndIf
-    ProcedureReturn Bool(elevated)
-  EndProcedure
+  Procedure IsRyzen() : ProcedureReturn Bool(vendor$ = "AuthenticAMD" And (family = 23 Or family = 25 Or family = 26)) : EndProcedure
 
   Procedure CoreCount()
     Protected info.SYSTEM_INFO
@@ -277,99 +277,6 @@ Module HW
 
   ; --- Processor temperature ---
 
-  Procedure.f RyzenTemperature(raw.l, name$)
-    ; THM_TCON_CUR_TMP: the upper 11 bits count eighths of a degree. Two flags say that the scale starts at -49 degrees
-    Protected eighths.l = (raw >> 21) & $7FF, result.f = eighths * 0.125
-    If (raw & $80000) <> 0 Or (raw & $30000) = $30000 : result - 49 : EndIf
-    ; the first generations report a value that is too high, for the fans
-    If FindString(name$, "1600X") Or FindString(name$, "1700X") Or FindString(name$, "1800X") : result - 20
-    ElseIf FindString(name$, "2700X") : result - 10
-    ElseIf FindString(name$, "Threadripper 19") Or FindString(name$, "Threadripper 29") : result - 27
-    EndIf
-    ProcedureReturn result
-  EndProcedure
-
-  Procedure OpenPawn() ; the interface is that of PawnIO 2: load a signed module, then call a function of it by name
-    Protected file, size, *module, done.l, path$
-    If vendor$ <> "AuthenticAMD" Or (family <> 23 And family <> 25 And family <> 26)
-      pawnState$ = "only made for AMD Ryzen so far" : ProcedureReturn
-    EndIf
-    pawn = CreateFile_("\\?\GLOBALROOT\Device\PawnIO", #GENERIC_READ | #GENERIC_WRITE, #FILE_SHARE_READ | #FILE_SHARE_WRITE, 0, #OPEN_EXISTING, #FILE_ATTRIBUTE_NORMAL, 0)
-    If pawn = -1
-      Select GetLastError_()
-        Case #ERROR_ACCESS_DENIED : pawnState$ = "PawnIO is there, but needs administrator rights"
-        Case #ERROR_FILE_NOT_FOUND, #ERROR_PATH_NOT_FOUND : pawnState$ = "PawnIO is not installed"
-        Default : pawnState$ = "PawnIO does not open, error " + Str(GetLastError_())
-      EndSelect
-      ProcedureReturn
-    EndIf
-    path$ = GetPathPart(ProgramFilename()) + "AMDFamily17.bin"
-    file = ReadFile(#PB_Any, path$)
-    If file
-      size = Lof(file)
-      If size > 0
-        *module = AllocateMemory(size)
-        ReadData(file, *module, size)
-        If DeviceIoControl_(pawn, $A1B22084, *module, size, 0, 0, @done, 0) : pawnState$ = "PawnIO" ; load
-        Else : pawnState$ = "PawnIO refuses AMDFamily17.bin, error " + Str(GetLastError_()) : EndIf
-        FreeMemory(*module)
-      Else
-        pawnState$ = "AMDFamily17.bin is empty"
-      EndIf
-      CloseFile(file)
-    Else
-      pawnState$ = "AMDFamily17.bin is missing beside the program"
-    EndIf
-    If pawnState$ <> "PawnIO" : CloseHandle_(pawn) : pawn = -1 : ProcedureReturn : EndIf
-    ; all monitoring programs share this mutex, so that they do not disturb each other at the PCI bus
-    pciMutex = CreateMutex_(0, #False, "Global\Access_PCI")
-    If pciMutex = 0 : pciMutex = OpenMutex_(#SYNCHRONIZE, #False, "Global\Access_PCI") : EndIf
-  EndProcedure
-
-  Procedure.f PawnTemperature()
-    Protected Dim in.a(39), out.q, done.l, wait, result.f = -1
-    If pawn = -1 Or pciMutex = 0 : ProcedureReturn -1 : EndIf
-    PokeS(@in(), "ioctl_read_smn", -1, #PB_Ascii) : PokeQ(@in() + 32, $59800)
-    wait = WaitForSingleObject_(pciMutex, 100)
-    If wait = 0 Or wait = $80 ; free, or left behind by a program that ended
-      If DeviceIoControl_(pawn, $A1B22104, @in(), 40, @out, 8, @done, 0) And done = 8 And out ; execute
-        result = RyzenTemperature(out, v\cpuName$)
-      EndIf
-      ReleaseMutex_(pciMutex)
-    EndIf
-    If result < 1 Or result > 125 : result = -1 : EndIf
-    ProcedureReturn result
-  EndProcedure
-
-  Procedure PawnRead(function$, address.q, *out.Quad) ; one value from a function of the module
-    Protected Dim in.a(39), done.l
-    If pawn = -1 : ProcedureReturn #False : EndIf
-    PokeS(@in(), function$, -1, #PB_Ascii) : PokeQ(@in() + 32, address)
-    ProcedureReturn Bool(DeviceIoControl_(pawn, $A1B22104, @in(), 40, *out, 8, @done, 0) And done = 8)
-  EndProcedure
-
-  Procedure.f ChipletTemperature(raw.l) ; the lower 12 bits count eighths of a degree from -305 degrees, 0 = there is none
-    Protected eighths.l = raw & $FFF
-    If eighths = 0 : ProcedureReturn -1 : EndIf
-    ProcedureReturn eighths * 0.125 - 305
-  EndProcedure
-
-  Procedure.s Chiplets() ; only for the sensor check. The addresses are those of Zen 2 and Zen 3, as in LibreHardwareMonitor
-    Protected i, out.q, wait, value.f, text$
-    If pawn = -1 Or pciMutex = 0 Or (family <> 23 And family <> 25) : ProcedureReturn "" : EndIf
-    wait = WaitForSingleObject_(pciMutex, 500)
-    If wait <> 0 And wait <> $80 : ProcedureReturn "" : EndIf
-    For i = 0 To 7
-      out = 0
-      If PawnRead("ioctl_read_smn", $59954 + i * 4, @out)
-        value = ChipletTemperature(out)
-        If value > 0 And value < 125 : text$ + "  Chiplet " + Str(i + 1) + ": " + StrF(value, 1) + " °C   (PawnIO)" + #CRLF$ : EndIf
-      EndIf
-    Next
-    ReleaseMutex_(pciMutex)
-    ProcedureReturn text$
-  EndProcedure
-
   CompilerIf #PB_Compiler_Backend = #PB_Backend_Asm
     Procedure.q Ticks() ; the time stamp counter of the processor, it always runs at the base clock
       !rdtsc
@@ -387,31 +294,34 @@ Module HW
     ProcedureReturn baseClock
   EndProcedure
 
-  ; The clock as in the Linux kernel (aperfmperf.c): MPERF counts at the base clock, APERF at the real clock, both only while
-  ; the core is awake. Their ratio is the clock while it works, APERF per time is the clock with the pauses
-  Procedure ReadClocks(*new.VALUES, count)
-    Protected i, old, m.q, a.q, now.d, working.f, average.f, sum.f, valid, base.f
-    *new\clockPauses = -1 : *new\clockAll = -1
-    If pawn = -1 Or clockMissing > 5 : ProcedureReturn : EndIf ; the processor does not tell it
-    base = MeasuredBase()
-    old = SetThreadAffinityMask_(GetCurrentThread_(), 1)
-    For i = 0 To count - 1 ; every core only knows its own counters
-      SetThreadAffinityMask_(GetCurrentThread_(), 1 << i)
-      If PawnRead("ioctl_read_msr", $C00000E7, @m) And PawnRead("ioctl_read_msr", $C00000E8, @a)
-        now = Net::Now()
-        If timeBefore(i) > 0 And m > mperfBefore(i) And a > aperfBefore(i)
-          working = base * (a - aperfBefore(i)) / (m - mperfBefore(i)) : average = (a - aperfBefore(i)) / ((now - timeBefore(i)) * 1000)
-          If working > 100 And working < 9000
-            If working > *new\cpuClock : *new\cpuClock = working : *new\cpuClockFrom$ = "PawnIO" : EndIf
-            If average > *new\clockPauses : *new\clockPauses = average : EndIf
-            sum + average : valid + 1
-          EndIf
-        EndIf
-        mperfBefore(i) = m : aperfBefore(i) = a : timeBefore(i) = now
-      EndIf
+  Procedure ReadReader(*new.VALUES) ; the values of DeskMeterSensor.exe
+    Protected now.SENSE::SHARED
+    *new\cpuTemp = -1 : *new\clockPauses = -1 : *new\clockAll = -1
+    If tempSource <> #Temp_Automatic And tempSource <> #Temp_Reader
+      If readerState <> -2 : SENSE::Close() : readerState = -2 : EndIf ; then the reader rests
+      ProcedureReturn
+    EndIf
+    If SENSE::Look(@now) = 0 : readerState = -1 : ProcedureReturn : EndIf
+    readerState = now\state
+    If now\temp >= 1 And now\temp <= 125 : *new\cpuTemp = now\temp : *new\cpuTempFrom$ = "PawnIO" : EndIf
+    If now\clock > 100 And now\clock < 9000 : *new\cpuClock = now\clock : *new\cpuClockFrom$ = "PawnIO" : *new\clockPauses = now\clockPauses : *new\clockAll = now\clockAll : EndIf
+    Lock() : CopyStructure(@now, @reader, SENSE::SHARED) : Unlock()
+  EndProcedure
+
+  Procedure.s ReaderText()
+    If readerState = -2 : ProcedureReturn "not used" : EndIf
+    If readerState >= 0 : ProcedureReturn SENSE::StateText(readerState) : EndIf
+    If FileSize(SENSE::Folder() + "DeskMeterSensor.exe") >= 0 : ProcedureReturn "is set up, but does not run" : EndIf
+    ProcedureReturn "not set up (menu, CPU temperature)"
+  EndProcedure
+
+  Procedure.s Chiplets() ; only for the sensor check, called with the lock
+    Protected i, text$
+    If readerState < 0 : ProcedureReturn "" : EndIf
+    For i = 0 To 7
+      If reader\chiplet[i] > 0 : text$ + "  Chiplet " + Str(i + 1) + ": " + StrF(reader\chiplet[i], 1) + " °C   (PawnIO)" + #CRLF$ : EndIf
     Next
-    If old : SetThreadAffinityMask_(GetCurrentThread_(), old) : EndIf
-    If valid : *new\clockAll = sum / valid : clockMissing = 0 : Else : clockMissing + 1 : EndIf
+    ProcedureReturn text$
   EndProcedure
   Procedure.f HwinfoTemperature() ; HWiNFO64 with "Shared Memory Support"
     Protected handle, *map, i, offset.l, size.l, count.l, *row, label$, result.f = -1
@@ -828,12 +738,12 @@ Module HW
         ReadGpuCounters(@new) : ReadDiskCounters()
         If cClock And PValue(cClock, #Fmt_Double, @type, @number) = 0 : windowsClock = baseClock * number\value / 100 : EndIf
       EndIf
-      ReadClocks(@new, count)
+      ReadReader(@new)
       If new\cpuClock <= 0 : new\cpuClock = windowsClock : new\cpuClockFrom$ = "Windows" : EndIf
       ReadGpu(@new)
-      new\cpuTemp = PawnTemperature() : new\cpuTempFrom$ = "PawnIO"
-      If new\cpuTemp < 0 : new\cpuTemp = HwinfoTemperature() : new\cpuTempFrom$ = "HWiNFO" : EndIf
-      If new\cpuTemp < 0 : new\cpuTempFrom$ = pawnState$ : EndIf
+      If new\cpuTemp < 0 And (tempSource = #Temp_Automatic Or tempSource = #Temp_Hwinfo) : new\cpuTemp = HwinfoTemperature() : new\cpuTempFrom$ = "HWiNFO" : EndIf
+      If new\cpuTemp < 0 And (tempSource = #Temp_Automatic Or tempSource = #Temp_Amd) : new\cpuTemp = SENSE::AmdTemperature() : new\cpuTempFrom$ = "AMD Software" : EndIf
+      If new\cpuTemp < 0 : new\cpuTempFrom$ = "" : EndIf
       If round % 10 = 0 Or ListSize(disks()) = 0 : ClearList(disks()) : ReadDrives(disks()) : EndIf
       down = 0 : up = 0 : ReadNetwork(@new, @down, @up)
       addDown = 0 : addUp = 0
@@ -885,7 +795,7 @@ Module HW
     ticksStart = Ticks() : ticksTime = Net::Now()
     baseClock = Val(Registry(key$, "~MHz")) : windowsClock = baseClock : vendor$ = Registry(key$, "VendorIdentifier")
     family = Val(StringField(Registry(key$, "Identifier"), 3, " "))
-    OpenCounters() : If gpuDone = 0 : OpenGpu() : EndIf : OpenPawn()
+    OpenCounters() : If gpuDone = 0 : OpenGpu() : EndIf
     thread = CreateThread(@Loop(), 0) : pingThread = CreateThread(@PingLoop(), 0)
   EndProcedure
 
@@ -897,8 +807,7 @@ Module HW
     stopping = #True
     If thread : WaitThread(thread, 5000) : EndIf
     If pingThread : WaitThread(pingThread, 3000) : EndIf
-    If pawn <> -1 : CloseHandle_(pawn) : pawn = -1 : EndIf
-    If pciMutex : CloseHandle_(pciMutex) : EndIf
+    SENSE::Close()
   EndProcedure
 
   Procedure.s Known(value.f, unit$, from$)
@@ -907,7 +816,7 @@ Module HW
   EndProcedure
 
   Procedure.s Report()
-    Protected text$, gpu$, chiplets$ = Chiplets(), clocks$
+    Protected text$, gpu$, clocks$
     Lock()
     text$ = "Processor: " + v\cpuName$ + ", " + Str(v\cores) + " threads" + #CRLF$
     text$ + "  Load: " + Known(v\cpu, " %", "Windows") + #CRLF$ + "  Clock: " + Known(v\cpuClock, " MHz", v\cpuClockFrom$) + #CRLF$
@@ -915,14 +824,11 @@ Module HW
     clocks$ + "  Clock as Windows tells it: " + StrF(windowsClock, 0) + " MHz, base clock: registry " + StrF(baseClock, 0) + ", measured " + StrF(MeasuredBase(), 0) + " MHz" + #CRLF$
     If v\cpuTemp >= 0 : text$ + "  Temperature: " + Known(v\cpuTemp, " °C", v\cpuTempFrom$) + #CRLF$
     Else : text$ + "  Temperature: not available" + #CRLF$ : EndIf
-    text$ + chiplets$ + clocks$ + "  PawnIO: "
-    If pawn = -1 : text$ + ReplaceString(pawnState$, "PawnIO is ", "")
-    ElseIf v\cpuTempFrom$ = "PawnIO" And v\cpuTemp >= 0 : text$ + "works"
-    ElseIf pciMutex = 0 : text$ + "AMDFamily17.bin is loaded, but the PCI bus cannot be shared with other programs"
-    Else : text$ + "AMDFamily17.bin is loaded, but the sensor gives no value (normal in a virtual machine)" : EndIf
-    text$ + #CRLF$
-    text$ + "  HWiNFO: " : If HwinfoTemperature() >= 0 : text$ + "running, temperature found" : Else : text$ + "not running, or without Shared Memory Support" : EndIf
-    text$ + #CRLF$ + "  Administrator rights: " : If IsAdmin() : text$ + "yes" : Else : text$ + "no" : EndIf
+    text$ + Chiplets() + clocks$ + "  Temperature reader: " + ReaderText() + #CRLF$
+    text$ + "  PawnIO: " : If SENSE::PawnInstalled() : text$ + "installed" : Else : text$ + "not installed" : EndIf
+    text$ + #CRLF$ + "  HWiNFO: " : If HwinfoTemperature() >= 0 : text$ + "running, temperature found" : Else : text$ + "not running, or without Shared Memory Support" : EndIf
+    text$ + #CRLF$ + "  AMD Software: " : If SENSE::AmdThere() : text$ + "shares its values" : Else : text$ + "not found" : EndIf
+    text$ + #CRLF$ + "  Chosen source: " + StringField("automatic,temperature reader,HWiNFO,AMD Software", tempSource + 1, ",")
     gpu$ = v\gpuName$ : If gpu$ = "" : gpu$ = "not found" : EndIf
     text$ + #CRLF$ + #CRLF$ + "Graphics: " + gpu$ + #CRLF$ + "  Load: " + Known(v\gpu, " %", "Windows") + #CRLF$
     text$ + "  Memory: " + StrD(v\vramUsed / 1048576.0, 0) + " of " + StrD(v\vramTotal / 1048576.0, 0) + " MB   (Windows)" + #CRLF$

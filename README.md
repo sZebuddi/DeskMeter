@@ -54,29 +54,30 @@ The designer works with invented values, so every gauge shows something; **Live 
 
 ## Where the values come from
 
-| Value | Source | Administrator |
-|---|---|---|
-| Programs, CPU load, memory, page file | Windows (`NtQuerySystemInformation`) | no |
-| GPU load and memory, also per program | Windows performance counters, like the Task Manager | no |
-| GPU temperature, clock, fan | NVIDIA: `nvml.dll` of the driver. Others: `D3DKMTQueryAdapterInfo` | no |
-| CPU clock, fastest core while it works | PawnIO, otherwise Windows | PawnIO: yes |
-| CPU temperature | 1. PawnIO  2. HWiNFO64, if it runs with Shared Memory Support | PawnIO: yes |
-| Network, drives | Windows | no |
+| Value | Source |
+|---|---|
+| Programs, CPU load, memory, page file | Windows (`NtQuerySystemInformation`) |
+| GPU load and memory, also per program | Windows performance counters, like the Task Manager |
+| GPU temperature, clock, fan | NVIDIA: `nvml.dll` of the driver. Others: `D3DKMTQueryAdapterInfo` |
+| CPU clock, fastest core while it works | the temperature reader, otherwise Windows |
+| CPU temperature | your choice, see below |
+| Network, drives | Windows |
 
+DeskMeter needs no administrator rights for any of this.
 **Menu > Sensor check** shows which source answers on your PC and saves it as `SensorCheck.txt`.
 
-## CPU temperature with PawnIO
+## CPU temperature
 
-Windows lets only a driver read the sensor of a Ryzen. PawnIO is such a driver, signed and open source.
+Windows lets only a driver read this sensor. Choose the source under **Menu > CPU temperature**; **Automatic** takes the first that answers.
 
-1. Install PawnIO (https://pawnio.eu).
-2. `AMDFamily17.bin` has to be beside `DeskMeter.exe`; it is already here (release 0.2.12, LGPL 2.1, see `AMDFamily17-LICENSE.txt`). It comes from https://github.com/namazso/PawnIO.Modules/releases.
-   Despite its name it is also right for newer Ryzen processors, such as the 5950X.
-3. Start DeskMeter from a local drive, not from a network drive: programs with administrator rights often do not see those.
-4. Menu > **Restart as administrator**.
+- **Temperature reader with PawnIO** (AMD Ryzen): install [PawnIO](https://pawnio.eu), a signed open-source driver, then choose this entry. Windows asks once.
+  It copies the small program `DeskMeterSensor.exe` to `Program Files\DeskMeter Sensor` and adds a task that starts it when somebody signs in.
+  It runs with system rights, reads the temperature and the clock only while DeskMeter looks at them, and takes no commands. The same menu removes it.
+- **HWiNFO**: run HWiNFO64 with Shared Memory Support. Also for Intel.
+- **AMD Software (Adrenalin)**: nothing to set up if you have it with its monitoring. AMD does not document this and may change it; DeskMeter shows `n/a` when a value looks wrong. Not tested with AMD Software yet.
 
-Only AMD Ryzen is supported this way; for Intel use HWiNFO. DeskMeter only reads, it never writes to the hardware.
-
+`AMDFamily17.bin` (release 0.2.12, LGPL 2.1, see `AMDFamily17-LICENSE.txt`) comes from https://github.com/namazso/PawnIO.Modules/releases. Despite its name it is also right for newer Ryzen
+processors, such as the 5950X. DeskMeter only reads, it never writes to the hardware.
 ## Build
 
 `.\Build.ps1` (PureBasic 6.50 x64). `DeskMeter.exe /test result.txt` runs the self-test, `/check file.txt` the sensor check,
@@ -89,6 +90,9 @@ Only AMD Ryzen is supported this way; for Intel use HWiNFO. DeskMeter only reads
 | `Skin.pbi` | reads, writes and paints designs, for both programs |
 | `Skins\` | the designs; `images\Make-Images.ps1` draws their pictures |
 | `Hardware.pbi` | reads all values in a thread, usable in your own programs |
+| `DeskMeterSensor.pb` | the temperature reader |
+| `Sensor.pbi` | what DeskMeter and the reader share, and the values of AMD Software |
+| `Autostart.pbi` | start with Windows |
 | `Net_Tools.pbi` | ping and name lookup |
 | `Manual\` | the text of the manual; `Make-Manual.ps1` makes the PDF |
 | `AsmUI\` | AsmUI 1.10.0, our copy of 1.9.0 with two more events; licence in the folder |
@@ -108,6 +112,7 @@ please add the text of **Menu > Sensor check**. The programs are not signed, so 
 
 ## Credits
 
+- [Brayan Ortega](https://github.com/BrayanOrteg/aegis), who found out where AMD Software keeps the temperature.
 - [SilverAzide](https://github.com/SilverAzide), whose [Gadgets](https://github.com/SilverAzide/Gadgets) for Rainmeter the classic panels and Zeb Classic follow in layout and colours. Gadgets is
   licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). DeskMeter was written from pictures of the panels: it contains no files, code or images from Gadgets.
   DeskMeter is not made or endorsed by SilverAzide.
