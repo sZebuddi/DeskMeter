@@ -107,6 +107,8 @@ DeclareModule SKIN
     #K_Image
     #K_Fit
     #K_Alpha
+    #K_Rainbow
+    #K_Details
     #Props
   EndEnumeration
   Enumeration ; kinds of properties
@@ -220,7 +222,7 @@ Module SKIN
     P(#K_W, "w", "Width", #Kind_Number, 1, 4000) : P(#K_H, "h", "Height", #Kind_Number, 1, 4000)
     P(#K_Text, "text", "Text", #Kind_Text) : P(#K_Value, "value", "Value", #Kind_Value) : P(#K_Value2, "value2", "Second value", #Kind_Value)
     P(#K_List, "list", "Programs by", #Kind_Choice, 0, 0, "cpu,gpu,io,ram,vram") : P(#K_Style, "style", "Style", #Kind_Choice, 0, 0, "line,area,bars,mirror")
-    P(#K_Shape, "shape", "Shape", #Kind_Choice, 0, 0, "bars,tiles,hex,radial") : P(#K_Show, "show", "Show", #Kind_Choice, 0, 0, "both,percent,size")
+    P(#K_Shape, "shape", "Shape", #Kind_Choice, 0, 0, "bars,tiles,hex,radial,list") : P(#K_Show, "show", "Show", #Kind_Choice, 0, 0, "both,percent,size")
     P(#K_Min, "min", "Lowest", #Kind_Number, -1e12, 1e12) : P(#K_Max, "max", "Highest (0 = by itself)", #Kind_Number, -1e12, 1e12)
     P(#K_Dir, "dir", "Direction", #Kind_Choice, 0, 0, "right,left,up,down")
     P(#K_Start, "start", "Start angle", #Kind_Number, -360, 360) : P(#K_Sweep, "sweep", "Sweep", #Kind_Number, -360, 360)
@@ -235,6 +237,7 @@ Module SKIN
     P(#K_Radius, "radius", "Corner radius", #Kind_Number, 0, 2000) : P(#K_Border, "border", "Border color", #Kind_Color) : P(#K_BorderWidth, "borderwidth", "Border width", #Kind_Number, 0, 100) : P(#K_Glow, "glow", "Glow", #Kind_Number, 0, 60)
     P(#K_Warn, "warn", "Warning from (0 = off)", #Kind_Number, 0, 1e12) : P(#K_WarnColor, "warncolor", "Warning color", #Kind_Color) : P(#K_Hot, "hot", "Alarm from (0 = off)", #Kind_Number, 0, 1e12) : P(#K_HotColor, "hotcolor", "Alarm color", #Kind_Color)
     P(#K_Image, "image", "Picture", #Kind_File) : P(#K_Fit, "fit", "Fit", #Kind_Choice, 0, 0, "cover,contain,stretch,tile") : P(#K_Alpha, "alpha", "Picture opacity %", #Kind_Number, 0, 100)
+    P(#K_Rainbow, "rainbow", "Rainbow rows", #Kind_Switch) : P(#K_Details, "details", "All details", #Kind_Switch)
 
     Protected levels$ = ";warn=0;warncolor=#FFB020;hot=0;hotcolor=#FF4040"
     T(#T_Canvas, "canvas", "Canvas", "The background of the design", "name=My design;author=;w=420;h=260;color=#10141C;color2=none;angle=180;image=;fit=cover;alpha=100;radius=12;border=none;borderwidth=1")
@@ -246,9 +249,9 @@ Module SKIN
     T(#T_Ring, "ring", "Ring", "A round gauge", "w=120;h=120;value=cpu;min=0;max=100;start=-130;sweep=260;thick=10;segments=0;gap=3;color=#40C8FF;color2=none;track=#FFFFFF1C;glow=0" + levels$)
     T(#T_Dial, "dial", "Dial", "Needle and scale, like a speedometer", "w=180;h=180;value=cpu;min=0;max=100;start=-130;sweep=260;major=10;minor=4;scale=1;thick=5;font=Bahnschrift;size=13;weight=400;color=#FF3A30;color2=#E8ECF0;ink=#E8ECF0;track=#202428;glow=0;hot=0;hotcolor=#FF3A30")
     T(#T_Graph, "graph", "Graph", "The last 100 values as a curve", "w=200;h=70;value=cpu;value2=;max=100;style=area;thick=1.5;segments=32;gap=2;color=#40C8FF;color2=#FFB020;track=none;glow=0")
-    T(#T_Cores, "cores", "All cores", "Every thread of the processor", "w=220;h=80;shape=bars;columns=0;segments=0;gap=2;radius=2;thick=30;color=#40C8FF;color2=#FF4040;track=#FFFFFF14")
-    T(#T_List, "list", "Programs", "The busiest programs", "w=240;h=140;list=cpu;rows=6;show=percent;font=Segoe UI;size=12;weight=400;ink=#E8ECF0;color=#40C8FF;color2=none;track=none")
-    T(#T_Drives, "drives", "Drives", "All drives with their free space", "w=260;h=180;rows=5;columns=1;gap=14;font=Segoe UI;size=12;weight=400;ink=#E8ECF0;color=#40C8FF;color2=none;track=#FFFFFF1C;thick=6;radius=3;warn=85;warncolor=#FFB020;hot=95;hotcolor=#FF4040")
+    T(#T_Cores, "cores", "All cores", "Every thread of the processor", "w=220;h=80;shape=bars;columns=0;segments=0;gap=2;radius=2;thick=30;color=#40C8FF;color2=#FF4040;track=#FFFFFF14;rainbow=0")
+    T(#T_List, "list", "Programs", "The busiest programs", "w=240;h=140;list=cpu;rows=6;show=percent;font=Segoe UI;size=12;weight=400;ink=#E8ECF0;color=#40C8FF;color2=none;track=none;rainbow=0")
+    T(#T_Drives, "drives", "Drives", "All drives with their free space", "w=260;h=180;rows=5;columns=1;gap=14;font=Segoe UI;size=12;weight=400;ink=#E8ECF0;color=#40C8FF;color2=none;track=#FFFFFF1C;thick=6;radius=3;warn=85;warncolor=#FFB020;hot=95;hotcolor=#FF4040;details=0;rainbow=0")
   EndProcedure
 
   Procedure ColorOf(text$)
@@ -297,7 +300,7 @@ Module SKIN
           If value$ = type(*item\type)\d$[key] : *item\n[key] = 0 : *item\s$[key] = StringField(choices$, 1, ",") : Else : ProcedureReturn Set(*item, key, type(*item\type)\d$[key]) : EndIf
         EndIf
       Case #Kind_Switch
-        *item\n[key] = Bool(value$ = "1" Or LCase(value$) = "true") : *item\s$[key] = Str(*item\n[key])
+        *item\n[key] = Bool(ValD(value$) = 1 Or LCase(value$) = "true") : *item\s$[key] = Str(*item\n[key])
       Case #Kind_Value : *item\s$[key] = LCase(Trim(value$))
       Default : *item\s$[key] = value$
     EndSelect
@@ -425,12 +428,12 @@ Module SKIN
   ; --- Values ---
 
   Procedure.s Names()
-    Protected n$ = "cpu|CPU load %,cpu.temp|CPU temperature °C,cpu.clock|CPU clock MHz,cpu.name|CPU name,cpu.cores|Number of threads,core.1|Load of thread 1 %,"
+    Protected n$ = "cpu|CPU load %,cpu.temp|CPU temperature °C,cpu.clock|CPU clock MHz,cpu.name|CPU name,cpu.cores|Number of threads,core.1|Load of thread 1 %,cores|All threads (graph only),"
     n$ + "gpu|GPU load %,gpu.temp|GPU temperature °C,gpu.clock|GPU clock MHz,gpu.memclock|GPU memory clock MHz,gpu.fan|GPU fan,gpu.name|GPU name,"
-    n$ + "ram|Memory used %,ram.used|Memory used,ram.free|Memory free,ram.total|Memory total,page|Page file used %,page.used|Page file used,page.total|Page file total,"
+    n$ + "ram|Memory used %,ram.used|Memory used,ram.free|Memory free,ram.total|Memory total,page|Page file used %,page.used|Page file used,page.free|Page file free,page.total|Page file total,"
     n$ + "vram|Graphics memory used %,vram.used|Graphics memory used,vram.free|Graphics memory free,vram.total|Graphics memory total,"
     n$ + "net.down|Download,net.up|Upload,net.down.bits|Download in bits,net.up.bits|Upload in bits,net.peak|Highest speed in bits,net.down.now|Received since start,net.up.now|Sent since start,net.down.total|Received in total,net.up.total|Sent in total,"
-    n$ + "ping|Ping ms,net.name|Network adapter,net.ip|Own IP address,net.external|External IP address,"
+    n$ + "ping|Ping ms,net.name|Network adapter,net.kind|Kind of connection,net.ip|Own IP address,net.external|External IP address,"
     n$ + "io|Disk traffic of programs,disk.read|Disks read,disk.write|Disks write,disk.busy|Busiest disk %,drive.C|Drive C used %,drive.C.free|Drive C free,drive.C.used|Drive C used,drive.C.total|Drive C size,drive.C.busy|Drive C busy %,drive.C.read|Drive C reads,drive.C.write|Drive C writes,"
     n$ + "top.cpu.1.name|Busiest program,top.cpu.1.percent|Its CPU load %,top.ram.1.name|Program with most memory,top.ram.1.size|Its memory,"
     n$ + "time|Time,date|Date,weekday|Day of the week,hour|Hour with minutes 0-12,minute|Minute 0-60,second|Second,uptime|Time since start of Windows"
@@ -469,6 +472,7 @@ Module SKIN
       Case "ram.total" : value = HW::v\ramTotal
       Case "page" : value = Part(HW::v\pageUsed, HW::v\pageTotal)
       Case "page.used" : value = HW::v\pageUsed
+      Case "page.free" : value = HW::v\pageTotal - HW::v\pageUsed
       Case "page.total" : value = HW::v\pageTotal
       Case "vram" : value = Part(HW::v\vramUsed, HW::v\vramTotal)
       Case "vram.used" : value = HW::v\vramUsed
@@ -528,8 +532,9 @@ Module SKIN
       Case "cpu.name" : ProcedureReturn HW::ShortName(HW::v\cpuName$)
       Case "gpu.name" : ProcedureReturn HW::ShortName(HW::v\gpuName$)
       Case "net.name" : ProcedureReturn HW::v\netName$
+      Case "net.kind" : ProcedureReturn HW::v\netKind$
       Case "net.ip" : If hideIp : ProcedureReturn "hidden" : EndIf : ProcedureReturn HW::v\netIp$
-      Case "net.external" : If hideIp And HW::v\externalIp$ : ProcedureReturn "hidden" : EndIf : ProcedureReturn HW::v\externalIp$
+      Case "net.external" : If HW::v\externalIp$ = "" : ProcedureReturn "not looked up" : ElseIf hideIp : ProcedureReturn "hidden" : EndIf : ProcedureReturn HW::v\externalIp$
     EndSelect
     If Left(name$, 4) = "top." And last$ = "name"
       i = FindString("cpu ,gpu ,io  ,ram ,vram", LSet(StringField(name$, 2, "."), 4))
@@ -542,7 +547,8 @@ Module SKIN
     Select name$
       Case "net.down.bits", "net.up.bits", "net.peak" : ProcedureReturn TXT::Bits(value)
       Case "net.down", "net.up", "io", "disk.read", "disk.write" : ProcedureReturn TXT::Short(value) + "/s"
-      Case "ram.used", "ram.free", "ram.total", "page.used", "page.total", "vram.used", "vram.free", "vram.total", "net.down.now", "net.up.now", "net.down.total", "net.up.total" : ProcedureReturn TXT::Short(value)
+      Case "gpu.fan" : If format$ = "" : ProcedureReturn StrD(value, 0) + HW::v\gpuFanUnit$ : EndIf
+      Case "ram.used", "ram.free", "ram.total", "page.used", "page.free", "page.total", "vram.used", "vram.free", "vram.total", "net.down.now", "net.up.now", "net.down.total", "net.up.total" : ProcedureReturn TXT::Short(value)
     EndSelect
     If Left(name$, 6) = "drive." And (last$ = "read" Or last$ = "write") : ProcedureReturn TXT::Short(value) + "/s" : EndIf
     If (Left(name$, 6) = "drive." And (last$ = "free" Or last$ = "used" Or last$ = "total")) Or (Left(name$, 4) = "top." And last$ = "size") : ProcedureReturn TXT::Short(value) : EndIf
@@ -628,6 +634,11 @@ Module SKIN
     If *i\n[#K_Hot] > 0 And value >= *i\n[#K_Hot] : ProcedureReturn *i\n[#K_HotColor] : EndIf
     If *i\n[#K_Warn] > 0 And value >= *i\n[#K_Warn] : ProcedureReturn *i\n[#K_WarnColor] : EndIf
     ProcedureReturn *i\n[key]
+  EndProcedure
+
+  Procedure Rainbow(index) ; the ten colours of the classic panels
+    Protected c = Val("$" + StringField("70E070,FFFF48,FFA020,F03050,D848E0,A068F8,5088FF,38D8D8,70C048,C8FF30", index % 10 + 1, ","))
+    ProcedureReturn RGBA((c >> 16) & $FF, (c >> 8) & $FF, c & $FF, 255)
   EndProcedure
 
   Procedure Rounded(x.f, y.f, w.f, h.f, r.f)
@@ -923,6 +934,7 @@ Module SKIN
     If style = 3 ; one up, the other down
       Curve(a, *i, x, y, w, h / 2, maximum, *i\n[#K_Color], 1, #False) : Curve(b, *i, x, y + h / 2, w, h / 2, maximum, *i\n[#K_Color2], 1, #True)
     Else
+      If *i\s$[#K_Value] = "cores" : For k = 0 To HW::v\cores - 1 : Curve(HW::#H_Core + k, *i, x, y, w, h, maximum, Rainbow(k), style, #False) : Next : EndIf
       Curve(b, *i, x, y, w, h, maximum, *i\n[#K_Color2], style, #False) : Curve(a, *i, x, y, w, h, maximum, *i\n[#K_Color], style, #False)
     EndIf
     AUI::PaintClip(clipX, clipY, clipW, clipH)
@@ -978,6 +990,21 @@ Module SKIN
             odd = rr & 1 : Hexagon(cx + size * (0.5 + c + 0.5 * odd), cy + size * (0.577 + 0.866 * rr), size * 0.577 - gap / 2, color)
           EndIf
         Next
+      Case 4 ; name, bar and number, one below the other
+        If columns < 1 : columns = 1 : EndIf
+        rows = (n + columns - 1) / columns : cw = (w - gap * (columns - 1)) / columns : ch = h / rows
+        If ch > 24 * S : ch = 24 * S : EndIf
+        size = ch * 0.76 : If size > 11.5 * S : size = 11.5 * S : EndIf
+        SetFont("Segoe UI", 400, 0, 0)
+        For k = 0 To n - 1
+          c = k / rows : rr = k % rows : cx = x + c * (cw + gap) : cy = y + rr * ch
+          color = *i\n[#K_Color] : If *i\n[#K_Rainbow] : color = Rainbow(k) : EndIf
+          outer = cw * 0.44 : inner = ch * 0.54
+          If track : AUI::PaintBox(cx, cy + (ch - inner) / 2, outer, inner, track, r, 0) : EndIf
+          value = HW::core(k) / 100 : If color And value * outer > 0.3 : Rounded(cx, cy + (ch - inner) / 2, outer * value, inner, r) : AUI::PathGradient(0, cy, 0, cy + ch, Mix(color, $FF000000, 0.35)) : AUI::PathFill(color) : EndIf
+          Letters(cx + outer + 6 * S, cy, cw - outer - 40 * S, ch, "Core " + Str(k + 1), color, 0, size, 0) : Letters(cx + cw - 40 * S, cy, 40 * S, ch, StrF(HW::core(k), 0) + "%", color, AUI::#Text_Right, size, 0)
+        Next
+        AUI::PaintSetFont(0)
       Case 3 ; spokes
         outer = w / 2 : If h < w : outer = h / 2 : EndIf
         inner = outer - *i\n[#K_Thick] * S : If inner < 1 : inner = 1 : EndIf
@@ -996,6 +1023,7 @@ Module SKIN
 
   Procedure PaintList(*i.ITEM, x.f, y.f, w.f, h.f)
     Protected k, list = *i\n[#K_List], rows = *i\n[#K_Rows], line.f = h / rows, size.f = *i\n[#K_Size] * S, text$, right.f, share.f, most.d, color.l, column.f, show = *i\n[#K_Show], ink.l = *i\n[#K_Ink]
+    color = *i\n[#K_Color]
     If list >= HW::#TopRam And show <> 2 : show = 2 : EndIf ; memory has no percentages
     SetFont(*i\s$[#K_Font], *i\n[#K_Weight], 0, 0)
     For k = 0 To HW::topCount(list) - 1 : If k < rows And HW::top(list, k)\size > most : most = HW::top(list, k)\size : EndIf : Next
@@ -1003,14 +1031,15 @@ Module SKIN
       If k >= HW::topCount(list) : Break : EndIf
       If list < HW::#TopIo : share = HW::top(list, k)\percent / 100 : ElseIf most > 0 : share = HW::top(list, k)\size / most : EndIf
       If share > 1 : share = 1 : EndIf
+      If *i\n[#K_Rainbow] : color = Rainbow(k) : ink = color : EndIf
       If *i\n[#K_Track] : AUI::PaintBox(x, y + k * line + 1, w, line - 2, *i\n[#K_Track], 2, 0) : EndIf
       If *i\n[#K_Color2] And share * w > 1 : AUI::PaintBox(x, y + k * line + 1, w * share, line - 2, *i\n[#K_Color2], 2, 0) : EndIf
       right = x + w - 4 * S : column = AUI::PaintTextWidth("100.0%", 0, size) + 6 * S
-      If show <> 2 : Letters(right - column, y + k * line, column, line, StrF(HW::top(list, k)\percent, 1) + "%", *i\n[#K_Color], AUI::#Text_Right, size, 0) : right - column : EndIf
+      If show <> 2 : Letters(right - column, y + k * line, column, line, StrF(HW::top(list, k)\percent, 1) + "%", color, AUI::#Text_Right, size, 0) : right - column : EndIf
       If show <> 1
         text$ = TXT::Short(HW::top(list, k)\size) : If list = HW::#TopIo : text$ + "/s" : EndIf
         column = AUI::PaintTextWidth("888.8 GB" + StringField(" /s", 1 + Bool(list = HW::#TopIo), " "), 0, size) + 6 * S
-        Letters(right - column, y + k * line, column, line, text$, *i\n[#K_Color], AUI::#Text_Right, size, 0) : right - column
+        Letters(right - column, y + k * line, column, line, text$, color, AUI::#Text_Right, size, 0) : right - column
       EndIf
       Letters(x + 4 * S, y + k * line, right - x - 10 * S, line, HW::top(list, k)\name$, ink, 0, size, 0)
     Next
@@ -1018,7 +1047,7 @@ Module SKIN
   EndProcedure
 
   Procedure PaintDrives(*i.ITEM, x.f, y.f, w.f, h.f)
-    Protected k, rows = *i\n[#K_Rows], columns = *i\n[#K_Columns], gap.f = *i\n[#K_Gap] * S, cw.f, ch.f, size.f = *i\n[#K_Size] * S, used.f, bx.f, by.f, thick.f = *i\n[#K_Thick] * S, r.f = *i\n[#K_Radius] * S, color.l, free$, half.f, column, row
+    Protected k, rows = *i\n[#K_Rows], columns = *i\n[#K_Columns], gap.f = *i\n[#K_Gap] * S, cw.f, ch.f, size.f = *i\n[#K_Size] * S, used.f, bx.f, by.f, thick.f = *i\n[#K_Thick] * S, r.f = *i\n[#K_Radius] * S, color.l, free$, half.f, column, row, line.f, ink.l
     If columns < 1 : columns = 1 : EndIf
     cw = (w - gap * (columns - 1)) / columns : ch = h / rows
     SetFont(*i\s$[#K_Font], *i\n[#K_Weight], 0, 0)
@@ -1026,6 +1055,18 @@ Module SKIN
       k = ListIndex(HW::drive()) : If k >= rows * columns : Break : EndIf
       column = k % columns : row = k / columns : bx = x + column * (cw + gap) : by = y + row * ch
       used = 0 : If HW::drive()\total > 0 : used = 100.0 * (HW::drive()\total - HW::drive()\free) / HW::drive()\total : EndIf
+      If *i\n[#K_Details] ; four lines per drive
+        ink = *i\n[#K_Ink] : If *i\n[#K_Rainbow] : ink = Rainbow(k) : EndIf
+        line = ch / 4.33 : half = cw / 2 : color = Level(*i, used)
+        Letters(bx, by, cw - 40 * S, line, HW::drive()\letter$ + " " + HW::drive()\label$, ink, 0, size, 0) : Letters(bx + cw - 40 * S, by, 40 * S, line, StrF(HW::drive()\busy, 0) + "%", ink, AUI::#Text_Right, size, 0)
+        Letters(bx, by + line, half, line, "Used: " + TXT::Bytes(HW::drive()\total - HW::drive()\free), *i\n[#K_Color], 0, size * 0.92, 0) : Letters(bx + half, by + line, half, line, "Free: " + TXT::Bytes(HW::drive()\free), *i\n[#K_Color], 0, size * 0.92, 0)
+        Letters(bx, by + line * 2, half, line, "Total: " + TXT::Bytes(HW::drive()\total), *i\n[#K_Color], 0, size * 0.92, 0)
+        If *i\n[#K_Track] : AUI::PaintBox(bx + half, by + line * 2.5 - thick / 2, half, thick, *i\n[#K_Track], r, 0) : EndIf
+        If color And used > 0.3 : Rounded(bx + half, by + line * 2.5 - thick / 2, half * used / 100, thick, r) : AUI::PathGradient(0, by + line * 2, 0, by + line * 3, Mix(color, $FF000000, 0.35)) : AUI::PathFill(color) : EndIf
+        Letters(bx, by + line * 3, half, line, "↑ " + TXT::Bytes(HW::drive()\write) + "/s", ink, 0, size, 0) : Letters(bx + half, by + line * 3, half, line, "↓ " + TXT::Bytes(HW::drive()\read) + "/s", ink, 0, size, 0)
+        AUI::PaintLine(bx, by + ch - 2 * S, bx + cw, by + ch - 2 * S, $FF805030, S)
+        Continue
+      EndIf
       color = Level(*i, used) : free$ = TXT::Short(HW::drive()\free) + " free" : half = AUI::PaintTextWidth(free$, 0, size) + 4 * S
       Letters(bx, by, cw - half - 4 * S, ch - thick, HW::drive()\letter$ + " " + HW::drive()\label$, *i\n[#K_Ink], 0, size, 0) : Letters(bx + cw - half, by, half, ch - thick, free$, *i\n[#K_Ink], AUI::#Text_Right, size, 0)
       by + ch - thick - 2 * S

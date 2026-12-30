@@ -838,6 +838,7 @@ Procedure TestSkins()
   Expect("one item is left", Str(ListSize(second\item())), "2") : FirstElement(second\item()) : Expect("limited size", Str(second\item()\n[SKIN::#K_W]) + "x" + Str(second\item()\n[SKIN::#K_H]), "4000x40")
   Expect("quotes and line breaks", Str(Bool(SKIN::ColorOf("#12345678") <> 0)) + SKIN::ColorText(SKIN::ColorOf("#12345678")), "1#12345678") : Expect("no colour", Str(SKIN::ColorOf("#12")) + SKIN::ColorText(0), "0none")
   *item = SKIN::Add(@second, SKIN::#T_Text) : SKIN::Set(*item, SKIN::#K_Text, ~"a \"b\" \\ c\nd") : SKIN::Parse(@first, SKIN::Text(@second)) : LastElement(first\item()) : Expect("text survives", first\item()\s$[SKIN::#K_Text], ~"a \"b\" \\ c\nd")
+  SKIN::Parse(@first, ~"{\"canvas\":{},\"items\":[{\"type\":\"list\",\"rainbow\":1},{\"type\":\"list\",\"rainbow\":true},{\"type\":\"list\",\"rainbow\":0}]}") : text$ = "" : ForEach first\item() : text$ + Str(first\item()\n[SKIN::#K_Rainbow]) : Next : Expect("switches as number and word", text$, "0110")
   Expect("template", SKIN::Fill("a {nonsense} {b"), "a n/a {b")
 EndProcedure
 

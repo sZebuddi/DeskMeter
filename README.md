@@ -3,8 +3,17 @@
 Meters for the desktop, modelled on a set of Rainmeter skins, written in PureBasic with [AsmUI](https://github.com/deepbluemind74/AsmUI).
 No Rainmeter, no Lua, and HWiNFO is not needed. Author: ZebnClaude
 
-Nine classic panels: top programs by CPU, GPU, IO, RAM and VRAM, plus GPU, CPU, network and drives. Five designs that replace or join them:
-Night Drive, Orbit, Poster, Reactor and Sunset Grid. And **DeskMeterDesigner.exe**, to change them or draw your own.
+**The look of the classic panels is the work of [SilverAzide](https://github.com/SilverAzide): they are modelled on [Gadgets](https://github.com/SilverAzide/Gadgets), the
+Rainmeter suite that one of us has used for years.** If you use Rainmeter, get the original: it does far more, such as weather, calendar and battery. Thank you, SilverAzide!
+
+![The nine classic panels](Pictures/Classic-Panels.png)
+
+*The classic panels. All pictures show invented values.*
+
+Nine classic panels: top programs by CPU, GPU, IO, RAM and VRAM, plus GPU, CPU, network and drives. Six designs that replace or join them:
+Night Drive, Orbit, Poster, Reactor, Sunset Grid, and **Zeb Classic**, the classic panels as one design that can be changed. And **DeskMeterDesigner.exe**, to change them or draw your own.
+
+![Zeb Classic](Pictures/Zeb-Classic.png)
 
 ![The designs](Pictures/Designs.png)
 
@@ -89,6 +98,13 @@ Only AMD Ryzen is supported this way; for Intel use HWiNFO. DeskMeter only reads
 DeskMeter has run on two PCs so far: a Ryzen 9 5950X with a GeForce GTX 1080 Ti (Windows 10) and a virtual machine (Windows 11).
 The designs and the designer have only been tested in the virtual machine. Intel processors and AMD or Intel graphics are untested; reports are welcome,
 please add the text of **Menu > Sensor check**. The programs are not signed, so Windows may warn at the first start.
+
+## Credits
+
+- [SilverAzide](https://github.com/SilverAzide), whose [Gadgets](https://github.com/SilverAzide/Gadgets) for Rainmeter the classic panels and Zeb Classic follow in layout and colours. Gadgets is
+  licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). DeskMeter was written from pictures of the panels: it contains no files, code or images from Gadgets.
+  DeskMeter is not made or endorsed by SilverAzide.
+- SilverAzide names the [All CPU Meter](https://forum.rainmeter.net/viewtopic.php?f=27&t=18381) by james31231 and the Windows Sidebar gadgets of AddGadgets.com as the origin of these meters.
 
 ## Licence
 

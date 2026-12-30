@@ -1,4 +1,4 @@
-# Draws the background pictures of the supplied designs. They are calculated, nothing is taken from elsewhere. Author: ZebnClaude
+﻿# Draws the background pictures of the supplied designs. They are calculated, nothing is taken from elsewhere. Author: ZebnClaude
 Add-Type -ReferencedAssemblies System.Drawing @'
 using System; using System.Drawing; using System.Drawing.Drawing2D; using System.Drawing.Imaging; using System.Runtime.InteropServices;
 public static class Art {
@@ -72,4 +72,18 @@ public static class Art {
 }
 '@
 [Art]::Space("$PSScriptRoot\space.jpg"); [Art]::Sunset("$PSScriptRoot\sunset.jpg"); [Art]::Metal("$PSScriptRoot\metal.jpg"); [Art]::Carbon("$PSScriptRoot\carbon.png")
+# The five small icons of "Zeb Classic", the same drawings as in DeskMeter.pb, 20 x 20 units at four times the size
+function Save-Icon($name, $draw) {
+    $b = New-Object Drawing.Bitmap 80, 80; $g = [Drawing.Graphics]::FromImage($b); $g.SmoothingMode = 'AntiAlias'; $g.ScaleTransform(4, 4)
+    function Box($x, $y, $w, $h, $c) { $q = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml($c)); $g.FillRectangle($q, [float]$x, [float]$y, [float]$w, [float]$h) }
+    function Disc($x, $y, $r, $c) { $q = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml($c)); $g.FillEllipse($q, [float]($x - $r), [float]($y - $r), [float](2 * $r), [float](2 * $r)) }
+    function Path($points, $c, $w) { $p = New-Object Drawing.Pen ([Drawing.ColorTranslator]::FromHtml($c)), ([float]$w); $g.DrawLines($p, [Drawing.PointF[]]@(for ($i = 0; $i -lt $points.Count; $i += 2) { New-Object Drawing.PointF $points[$i], $points[$i + 1] })) }
+    & $draw; $g.Dispose(); $b.Save("$PSScriptRoot\$name.png", [Drawing.Imaging.ImageFormat]::Png); $b.Dispose()
+}
+Add-Type -AssemblyName System.Drawing
+Save-Icon 'cpu' { 0..3 | ForEach-Object { $k = 5 + $_ * 3.4; Path @($k, 0, $k, 20) '#B0B0B0' 1.2; Path @(0, $k, 20, $k) '#B0B0B0' 1.2 }; Box 2.5 2.5 15 15 '#3A7A3A'; Box 5.5 5.5 9 9 '#D8D8D8' }
+Save-Icon 'gpu' { Box 0 4 20 11 '#3A8A3A'; Path @(0.75, 2, 0.75, 18) '#C8C8C8' 1.5; Box 4 15 10 2.5 '#E0C040'; 6.5, 14.5 | ForEach-Object { Disc $_ 9.5 3.8 '#202020'; Disc $_ 9.5 1.4 '#C0C0C0' } }
+Save-Icon 'net' { 0, 7 | ForEach-Object { Box (7 - $_) $_ 13 9 '#D8D8D8'; Box (8 - $_) (1 + $_) 11 7 '#3080E0'; Box (11 - $_) (9 + $_) 5 2.4 '#B0B0B0' } }
+Save-Icon 'drives' { Box 2 0 16 20 '#C0C0C0'; Disc 10 8 6.2 '#A0D8F0'; Disc 10 8 1.6 '#606060'; Path @(5, 16.5, 9, 10) '#404040' 1.5 }
+Save-Icon 'list' { Box 0 1 20 14 '#D0D0D0'; Box 1.5 2.5 17 11 '#FFFFFF'; Path @(2.5, 11, 7, 6, 10.5, 9.5, 17, 4) '#2070D0' 1.8; Box 6 16.5 8 2 '#B0B0B0' }
 Get-ChildItem $PSScriptRoot | Select-Object Name, Length
